@@ -68,18 +68,22 @@ Run the island week by week through the seasons, Monday to Friday. Each shift st
 - **Seasonal weather.** Now and then: hot days and thunderstorms in summer, wind warnings in autumn and winter, thunderstorms in spring, and snow in winter, which slows every journey and repair. Weather shows on the map, with a badge in the corner.
 - **Random events.** Every shift brings a mix of surprises: breaker trips that clear on reclose, cable faults, copper theft (more likely at night), digger strikes in the daytime, street faults and lightning strikes.
 
+The map is a live picture of the island's network. Point at a cable or substation to light up its whole circuit and see how loaded it is, and zoom in for customers and equipment. The original pixel-art and smooth maps are in Settings.
+
 Drag the map with the mouse or one finger to move around it, and pinch or scroll to zoom.
 
-- **Budget.** Every shift has a budget. Crew time, overtime, contractors, welfare visits, materials and the regulator's fines for customer minutes lost all come out of it.
-- **Rewards.** Stars earn a bonus and experience. Experience promotes you from Trainee engineer up to Control engineer, and the shifts get harder as you rise.
+- **Budget.** Every shift has a budget. Crew time, overtime, contractors, welfare visits, materials and the regulator's fines for customer minutes lost all come out of it. Each fault that needs repairing brings extra budget, and one shift can never lose more than £15,000 (£5,000 for a Trainee). Most of a very good week goes into the network fund.
+- **Rewards.** Stars earn a bonus and experience. Experience promotes you from Trainee engineer through Engineer and Senior engineer, who picks between two duties each day, to Control engineer, the hardest desk on the island.
+- **Yearly review.** Every 16 weeks you are judged on service, cable condition, spare capacity and remote control, with £15,000 for each target met. Basic budgets then fall by 10%, four times, so a network that never improves stops paying its way. Five reviews bring a final verdict.
 - **Upgrades.** Spend your savings on remote control for substations, putting overhead lines underground, auto-reclosers, remote fault flags, extra field teams and rapid responders, a second depot at Joulebury, and backup generators for critical sites.
 - **Planned work.** Switch a cable out for maintenance without anyone losing power, then return to normal running.
 - **People.** Arrange welfare visits for vulnerable customers. Crews must rest after 12 hours. You can call in contractors.
 - **Story.** Messages from Mags, the mayor, the finance director and the Weather Desk.
 - **Handovers.** Some shifts start mid-incident: the outgoing engineer hands over the desk with things as they stand.
-- **Your network.** Every cable and line has a condition that wears down over time. Worn ones fail and seize more often; faults wear them further. The asset register lists them worst first.
-- **Capital budget.** Each year (16 weeks) brings £60,000 to replace worn cables, refurbish lines and reinforce busy circuits. Up to £15,000 carries over; the rest lapses.
-- **New connections and load growth.** Developers ask to connect housing, car chargers, business units and heat pumps. They pay towards it, but every connection adds load, and demand grows a little every shift.
+- **Your network.** Every cable and line has a condition that wears down over time. Worn ones fail and seize more often; faults wear them further. A repair helps a little, but only a replacement makes an old cable good. The network plan lists them worst first.
+- **Network fund.** Each year (16 weeks) brings £60,000 to replace worn cables, refurbish lines, reinforce busy circuits and fit bigger transformers. Up to £60,000 carries over; the rest lapses.
+- **Transformers.** Each primary can only carry so much. Overload one for half an hour and its busiest circuit trips.
+- **New connections and load growth.** Developers ask to connect housing, car chargers, business units and heat pumps. They pay into the network fund, but every connection adds load, and demand grows a little every shift.
 
 ## Replay value
 
@@ -104,4 +108,6 @@ Drag the map with the mouse or one finger to move around it, and pinch or scroll
 
 ## Files
 
-- `index.html` is the whole game, in one file.
+- `src/game.html` is the source. Edit only this, then run `python build.py`.
+- `index.html` is the finished game, in one file. It is generated, so don't edit it.
+- `tests/` holds the automated tests: `python tests/run.py` (needs Python and Microsoft Edge).
