@@ -20,7 +20,7 @@
 :root{
   --bg:#e7ecea; --panel:#f8faf9; --ink:#14201d; --muted:#5a6a66; --rule:#cdd6d2; --grid:#e2e8e5;
   --accent:#0c6a62; --accent-ink:#ffffff;
-  --f1:#cc650a; --f2:#1b62c2; --f3:#8236bf; --f4:#0f8a6e; --f5:#b8327a; --f6:#6b7d12; --f7:#0e8aa8; --f8:#8a5a2b; --f9:#b08900; --f10:#4b3fb0; --f11:#3a6e1f; --f12:#2a7f86; --f13:#a8432f;
+  --f1:#b06a00; --f2:#1b62c2; --f3:#7436c4; --f4:#0f8a6e; --f5:#a637ad; --f6:#6b7d12; --f7:#0e8aa8; --f8:#8a5a2b; --f9:#978000; --f10:#4b3fb0; --f11:#3a6e1f; --f12:#2a7f86; --f13:#94487c;
   --dead:#98a7a3; --fault:#cc2424; --ok:#14804a; --warn:#b3741a;
   --ground:#e2e8df; --road:#fbfcfa; --road-edge:#c8d0c6; --water:#b3d0e2; --park:#cbe0c0; --block:#d0d7ce;
   --water-edge:#9cc0d6; --tree:#a7cb98; --block-shadow:#bcc5bb; --grid-major:#d2dbd7;
@@ -40,7 +40,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0a131c; --panel:#111f2b; --ink:#e6eff4; --muted:#94a9b6; --rule:#243849; --grid:#1a2c3a;
   --accent:#4fc3d4; --accent-ink:#05202a;
-  --f1:#ee9b45; --f2:#5ea6ee; --f3:#b291ee; --f4:#43c79c; --f5:#e67aac; --f6:#bccb52; --f7:#4cc4e0; --f8:#cf9f70; --f9:#e3c14c; --f10:#939cf5; --f11:#86cc66; --f12:#6fd0cc; --f13:#ea917a;
+  --f1:#f2b36b; --f2:#5ea6ee; --f3:#a98df2; --f4:#43c79c; --f5:#e39ae6; --f6:#bccb52; --f7:#4cc4e0; --f8:#cf9f70; --f9:#ead45c; --f10:#8c98f7; --f11:#86cc66; --f12:#8fdcd3; --f13:#f3b6dc;
   --dead:#586b78; --fault:#ff5b4d; --ok:#45c590; --warn:#f2b045;
   --ground:#101b1d; --road:#22343a; --road-edge:#1a292d; --water:#123349; --park:#14291d; --block:#1a282b;
   --water-edge:#0c2536; --tree:#1d3d29; --block-shadow:#0b1416; --grid-major:#21373b;
@@ -58,7 +58,7 @@
 :root[data-theme="dark"]{
   --bg:#0a131c; --panel:#111f2b; --ink:#e6eff4; --muted:#94a9b6; --rule:#243849; --grid:#1a2c3a;
   --accent:#4fc3d4; --accent-ink:#05202a;
-  --f1:#ee9b45; --f2:#5ea6ee; --f3:#b291ee; --f4:#43c79c; --f5:#e67aac; --f6:#bccb52; --f7:#4cc4e0; --f8:#cf9f70; --f9:#e3c14c; --f10:#939cf5; --f11:#86cc66; --f12:#6fd0cc; --f13:#ea917a;
+  --f1:#f2b36b; --f2:#5ea6ee; --f3:#a98df2; --f4:#43c79c; --f5:#e39ae6; --f6:#bccb52; --f7:#4cc4e0; --f8:#cf9f70; --f9:#ead45c; --f10:#8c98f7; --f11:#86cc66; --f12:#8fdcd3; --f13:#f3b6dc;
   --dead:#586b78; --fault:#ff5b4d; --ok:#45c590; --warn:#f2b045;
   --ground:#101b1d; --road:#22343a; --road-edge:#1a292d; --water:#123349; --park:#14291d; --block:#1a282b;
   --water-edge:#0c2536; --tree:#1d3d29; --block-shadow:#0b1416; --grid-major:#21373b;
@@ -365,7 +365,7 @@ svg text{font-family:var(--body)}
   --wall:#fbf4e4; --roof:#d9684c; --roof2:#a9584a; --window:#8fcbe6; --window-off:#5b6468; --hshadow:rgba(60,70,40,.2);
   --water:#7cc0dc; --water-edge:#5aa9c9; --river-h:#d8f0f8; --road:#fffaf0; --road-edge:#d1bd8c; --water-deep:#66b2d3;
   --ink:#14201d; --muted:#5a6a66; --panel:#f8faf9; --dead:#98a7a3; --fault:#cc2424; --warn:#b3741a; --ok:#14804a; --accent:#0c6a62; --accent-ink:#ffffff;
-  --f1:#cc650a; --f2:#1b62c2; --f3:#8236bf; --f4:#0f8a6e; --f5:#b8327a; --f6:#6b7d12; --f7:#0e8aa8; --f8:#8a5a2b; --f9:#b08900; --f10:#4b3fb0; --f11:#3a6e1f; --f12:#2a7f86; --f13:#a8432f;
+  --f1:#b06a00; --f2:#1b62c2; --f3:#7436c4; --f4:#0f8a6e; --f5:#a637ad; --f6:#6b7d12; --f7:#0e8aa8; --f8:#8a5a2b; --f9:#978000; --f10:#4b3fb0; --f11:#3a6e1f; --f12:#2a7f86; --f13:#94487c;
 }
 /* scenery: airport, docks, railway, farms */
 .air-grass{fill:#c3dca0;stroke:#a9c886;stroke-width:1.2}
@@ -793,7 +793,7 @@ table.acct tr.good td{color:var(--ok)} table.acct tr.bad td{color:var(--fault)}
    Terrain in muted natural colours; everything the engineer works with is brighter than anything it lies on.
    --u is one screen pixel in map units, --cw a circuit's width, --mz the size of the symbols. */
 #svg.twin{--ink:#e9f1f5;--muted:#a9bac4;--panel:#0d1a25;--land:#0d1a25;--dead:#93a1aa;--fault:#ff5b4d;--warn:#f2b045;--ok:#45c590;--accent:#58c7d8;--accent-ink:#06212a;
-  --f1:#ee9b45;--f2:#5ea6ee;--f3:#b291ee;--f4:#43c79c;--f5:#e67aac;--f6:#bccb52;--f7:#4cc4e0;--f8:#cf9f70;--f9:#e3c14c;--f10:#939cf5;--f11:#86cc66;--f12:#6fd0cc;--f13:#ea917a;background:#142d42}
+  --f1:#f2b36b;--f2:#5ea6ee;--f3:#a98df2;--f4:#43c79c;--f5:#e39ae6;--f6:#bccb52;--f7:#4cc4e0;--f8:#cf9f70;--f9:#ead45c;--f10:#8c98f7;--f11:#86cc66;--f12:#8fdcd3;--f13:#f3b6dc;background:#142d42}
 body.cbsafe #svg.is-map.twin{--f2:#4ba3e3;--f8:#d5d8da;--f9:#d56a9a;--f12:#5fbf6a;--f13:#c97bd1;--f7:#d2c33c}
 .twin .tw-grid{fill:none;stroke:#cfe6ef;stroke-opacity:.075;stroke-width:calc(var(--u)*1px);pointer-events:none}
 /* roads: main roads pale and wide, town streets narrower and greyer */
@@ -829,11 +829,15 @@ body.cbsafe #svg.is-map.twin{--f2:#4ba3e3;--f8:#d5d8da;--f9:#d56a9a;--f12:#5fbf6
 .tw-haz path{fill:var(--warn);stroke:#06121b;stroke-width:1.2;stroke-linejoin:round} .tw-haz text{font:700 8px var(--mono);fill:#201503;text-anchor:middle}
 /* names: the network first, then places, then the landscape */
 .tw-l text,.tw-names text{paint-order:stroke;stroke:#06121b;stroke-opacity:.82;stroke-linejoin:round;stroke-width:calc(var(--u)*3px);fill:#f1f6f8;font:600 calc(var(--u)*11.5px) var(--body);letter-spacing:.01em}
-.tw-l .s{font:500 calc(var(--u)*10px) var(--mono);fill:#b9cad3} .tw-l.p text{font-weight:700;font-size:calc(var(--u)*12.5px);letter-spacing:.03em} .tw-l.p .s{font-size:calc(var(--u)*10px);letter-spacing:0} .tw-l.bad text{fill:#ffb3aa} .tw-l.bad .s{fill:#ff8f83;font-weight:700}
+.tw-l .s{font:500 calc(var(--u)*10px) var(--mono);fill:#b9cad3} .tw-l.p text{font-weight:700;font-size:calc(var(--u)*12.5px);letter-spacing:.03em} .tw-l.p .s{font-size:calc(var(--u)*11px);letter-spacing:0} .tw-l.p .s tspan{font-size:calc(var(--u)*14px);font-weight:700;fill:#fff} .tw-l.p .s .mi{fill:var(--warn)} .tw-l.p .s .lo{fill:#ff8f83} .tw-l.bad text{fill:#ffb3aa} .tw-l.bad .s{fill:#ff8f83;font-weight:700}
 .tw-names .tw-town{font:600 calc(var(--u)*14px) var(--display);letter-spacing:.17em;fill:#f3e9cd;fill-opacity:.95;stroke-opacity:.55} .tw-names .tw-place{font:500 calc(var(--u)*10.5px) var(--body);fill:#d6dccf} .tw-names .tw-wood{font:italic 500 calc(var(--u)*10.5px) var(--body);fill:#c4dcb9} .tw-names .tw-water{font:italic 500 calc(var(--u)*10.5px) var(--body);fill:#b4dbea}
 body.big .tw-l text,body.big .tw-names .tw-place{font-size:calc(var(--u)*13.8px)} body.big .tw-l .s{font-size:calc(var(--u)*12px)}
 /* teams and vehicles */
-.tw-tag rect:first-of-type{fill:#0b1924;stroke:#dfe9ee;stroke-opacity:.35;stroke-width:.8} .tw-tag path{stroke-width:1.6} .tw-tag text,#svg.twin .van .tw-tag text{font:700 10px var(--mono);fill:#f2f7f9;text-anchor:middle;stroke:none} #svg.twin .tw-tag .e{font-size:9.5px;fill:#ffe0a4;paint-order:stroke;stroke:#06121b;stroke-width:2.6px}
+.tw-tag rect:first-of-type{fill:#0b1924;stroke:#dfe9ee;stroke-opacity:.35;stroke-width:.8} .tw-tag path{stroke-width:1.6} .tw-tag text,#svg.twin .van .tw-tag text{font:700 10px var(--mono);fill:#f2f7f9;text-anchor:middle;stroke:none} #svg.twin .tw-tag .e{fill:#ffe0a4;font-weight:500}
+#svg.twin .ingrp .tw-tag rect,#svg.twin .ingrp .tw-tag text,#svg.twin .ingrp .tw-tag path{display:none}
+.tw-grp{cursor:pointer} .tw-grp .bx{fill:#0b1924;stroke:#dfe9ee;stroke-opacity:.5;stroke-width:.9} .tw-grp text{font:700 10px var(--mono);fill:#f2f7f9;text-anchor:middle} .tw-grp .e{fill:#ffe0a4;font-weight:500} .tw-grp .l{text-anchor:start} .tw-grp .r{text-anchor:end;fill:#ffe0a4;font-weight:500}
+.tw-grp .all{display:none} .tw-grp:hover .all{display:inline} .tw-grp:hover .one{display:none}
+#svg.twin[data-z="far"] .tw-grp .mk{transform:scale(calc(var(--mz)*1.28))}
 #svg.twin[data-z="far"] .tw-tag{transform:scale(calc(var(--mz)*1.28))}
 .tw-tag .wk{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:twpulse 1.6s ease-out infinite}
 #svg.twin .route{stroke:#f3d48f;stroke-width:calc(var(--u)*2px);stroke-dasharray:calc(var(--u)*2px) calc(var(--u)*5px)}
@@ -987,13 +991,13 @@ body.dragging #svg [data-k]{cursor:copy}
 /* phones: the panel becomes a bottom sheet you drag up and down */
 .sheet-handle{display:none}
 @media (max-width:760px){
-  #playSide{position:fixed;left:0;right:0;bottom:0;top:auto;height:var(--sheet,46vh);max-height:none;z-index:15;border-radius:14px 14px 0 0;
+  #playSide{position:fixed;left:0;right:0;bottom:0;top:auto;height:var(--sheet,128px);max-height:none;z-index:15;border-radius:14px 14px 0 0;
     box-shadow:0 -8px 30px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;border-bottom:0}
   #playSide .tabbody{overflow-y:auto}
   #playSide .tabs{position:static}
   .sheet-handle{display:flex;justify-content:center;padding:8px 0 4px;cursor:grab;touch-action:none;flex:none}
   .sheet-handle span{width:44px;height:5px;border-radius:3px;background:var(--rule)}
-  body.mode-play{padding-bottom:calc(var(--sheet,46vh) + 16px)}
+  body.mode-play{padding-bottom:calc(var(--sheet,128px) + 16px)}
   /* the compact header on a phone: clock, customers off and minutes lost, then one scrolling row of buttons */
   body.compact .bar{gap:6px 12px;padding:6px 10px}
   body.compact .brand{display:none}
@@ -1177,12 +1181,19 @@ body.compact .brand p{display:none}
 .mbox.leave .cost{border-left:4px solid var(--fault);background:color-mix(in srgb,var(--fault) 9%,var(--panel));padding:10px 14px;border-radius:0 6px 6px 0}
 .set-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px} .set-g .full{grid-column:1/-1} .mbox h3.set{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:18px 0 0;padding-bottom:5px;border-bottom:1px solid var(--rule);font:600 14px var(--body);color:var(--ink);text-transform:none;letter-spacing:0} h3.set .ico{color:var(--accent)}
 .fld .btn{text-align:center} .mood .mo{fill:#0b1924;stroke-width:1.3} .mood .ml{fill:none;stroke-width:1.2;stroke-linecap:round}
-.pn .pl{font-family:var(--mono);font-size:.86em} .lmeter .bk{fill:var(--grid);stroke:var(--panel);stroke-width:1} .worn path{fill:var(--warn);stroke:var(--panel);stroke-width:1.4} .worn text{font:700 8px var(--mono);fill:#201503;text-anchor:middle}
+.pn .pl{font-family:var(--mono);font-size:1.02em;font-weight:700} .lmeter .bk{fill:var(--grid);stroke:var(--rule);stroke-width:1} .lmeter text{font:700 11.5px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:2.4px;stroke-linejoin:round} .worn path{fill:var(--warn);stroke:var(--panel);stroke-width:1.4} .worn text{font:700 8px var(--mono);fill:#201503;text-anchor:middle}
 .upg .term,.pick .term{display:inline!important;font:inherit;color:inherit;padding:0;margin:0}
 .load-gap{height:1px;background:var(--rule);margin:10px 0} .load .sw .ico{width:16px;height:16px;color:var(--accent);vertical-align:-3px} .load .sw:has(.ico){background:none;width:16px;height:16px}
 .btn{transition:filter .15s,transform .1s} .btn:not(:disabled):hover{filter:brightness(1.1)} .btn:not(:disabled):active{transform:translateY(1px)}
 @media (max-width:900px){.c8,.c7,.c6,.c5{grid-column:span 12} .c4,.c3{grid-column:span 6}}
 @media (max-width:600px){.c4,.c3{grid-column:span 12} .duty{flex-direction:column} .duty .pic{flex:0 0 130px;min-height:130px} .rm-h{flex-wrap:wrap} .rm-h h2{font-size:32px} .rm-h .rm-r{margin-left:0;text-align:left} .set-g{grid-template-columns:1fr} .upg{flex-wrap:wrap} .story{grid-template-columns:1fr 1fr} .nav button{flex:1 1 44%} .rep-r .res{margin-left:0;text-align:left} .mbox.title{margin:0} .mbox.title h2{font-size:48px} .whygo div{grid-template-columns:1fr auto} .whygo .pbar{grid-column:1/-1;grid-row:2}}
+.mbox h3.sec span{margin-left:10px;text-transform:none;letter-spacing:0;font-weight:400} .upgs.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .two .upg{flex-wrap:wrap} .two .upg>div.ud{flex:1 1 170px} .two .upg .buy{flex:1 1 100%;justify-content:space-between} .two .upg select{flex:1 1 120px;min-width:0;max-width:none} .two .upg .buy .btn{margin-left:auto;min-width:92px} .two .upg .buy .btn{text-align:center;justify-content:center} .two .asset .buy{align-items:center} .two .asset .buy .btn{margin-left:auto} .upgs.two>li:last-child:nth-child(odd){grid-column:1/-1} .mbox h3.sec .term{display:inline!important;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;margin:0}
+.more{border:1px solid var(--rule);border-radius:8px;margin:10px 0 0;background:var(--bg)} .more>summary{cursor:pointer;display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;padding:11px 14px;font-size:14px;list-style:none} .more>summary::-webkit-details-marker{display:none} .more>summary::before{content:"";width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg);align-self:center;transition:transform .15s} .more[open]>summary::before{transform:rotate(45deg)} .more>summary span{color:var(--muted);font-size:13px} .more>div{padding:2px 14px 14px} .more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.lesson{margin:12px 0 0}
+.ladder{list-style:none;margin:auto 0 0;padding:10px 0 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px} .ladder li{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted)} .ladder small{display:block;font-size:11px;color:var(--muted)} .ladder .now{color:var(--ink);font-weight:700} .ladder .now small{color:var(--accent)} .ladder li:not(.done):not(.now) .badge-r{opacity:.55}
+.achs li:not(.got) b{color:var(--ink)} .achs li:not(.got) .medal-a .m1{stroke:var(--muted)} .achs li:not(.got) .medal-a .m3{stroke:var(--ink);opacity:.75}
+@media (max-width:760px){.upgs.two{grid-template-columns:1fr} #playSide.low #sitSec>:not(.sit-n){display:none}}
+.skills .sk-hvsw{color:color-mix(in srgb,var(--f2) 72%,var(--ink));border-color:color-mix(in srgb,var(--f2) 55%,var(--rule))} .skills .sk-lvsw{color:color-mix(in srgb,var(--f7) 72%,var(--ink));border-color:color-mix(in srgb,var(--f7) 55%,var(--rule))} .skills .sk-hvjoint{color:color-mix(in srgb,var(--f3) 72%,var(--ink));border-color:color-mix(in srgb,var(--f3) 55%,var(--rule))} .skills .sk-lvjoint{color:color-mix(in srgb,var(--f5) 72%,var(--ink));border-color:color-mix(in srgb,var(--f5) 55%,var(--rule))} .skills .sk-ohhv{color:color-mix(in srgb,var(--f1) 72%,var(--ink));border-color:color-mix(in srgb,var(--f1) 55%,var(--rule))} .skills .sk-ohlv{color:color-mix(in srgb,var(--f9) 72%,var(--ink));border-color:color-mix(in srgb,var(--f9) 55%,var(--rule))} .skills .sk-test{color:color-mix(in srgb,var(--f4) 72%,var(--ink));border-color:color-mix(in srgb,var(--f4) 55%,var(--rule))}
 .connreq{margin-top:0} .stars{display:none}
 </style>
 
@@ -1504,7 +1515,7 @@ const ROSTER={1:{sap:1,jointerHV:1,jointer:1,ohl:1},2:{sap:2,jointerHV:2,jointer
 const TREE_REPAIR = 60;
 const SPEEDS = [0,1,4,15];        // game minutes per real second
 const STORE = 'openpoint.networks.v1';
-const GAME_VERSION='0.12.0';
+const GAME_VERSION='0.13.0';
 // ---------- Saving ----------
 // Everything the game stores in the browser goes through store(), so a failure is never silent.
 let storeFailed=false;
@@ -1540,6 +1551,9 @@ const areaOf = n=>N[n].area||NET.name;
 
 // ======================= Active network =======================
 let NET, N, CABLES, CBL, INC, RMUS, PRIMS, CB, CBIDS, NOPS, FAULTABLE, BLOCKS, ROADS;
+// Looks at another network for a moment and comes straight back. What had been worked out for the one on screen (streets,
+// houses) is kept: without that the map counts as new, and the whole island is painted again each time a career screen redraws.
+function peekNetwork(){ const net=NET, b=BLOCKS, r=ROADS; return ()=>{ useNetwork(net); BLOCKS=b; ROADS=r; }; }
 function useNetwork(def){
   SCH=null; NET=def; N=def.nodes; CABLES=def.cables; CBL={}; INC={}; BLOCKS=null; ROADS=null;
   CABLES.forEach(c=>CBL[c.id]=c);
@@ -4705,7 +4719,7 @@ function schemSvg(edit,sw,sol){
     h+=`<g class="node" data-k="node" data-id="${id}" tabindex="0" role="button" aria-label="${n.name}${down?', out of service':''}">
       ${isSel||pend?`<rect x="${x-12*k}" y="${y1-6*k}" width="${24*k}" height="${hw+12*k}" rx="${4*k}" class="${pend?'pendring':'selring'}"/>`:''}
       <rect x="${x-13*k}" y="${y1}" width="${26*k}" height="${hw}" class="hit"/><rect x="${x-4.5*k}" y="${y1}" width="${9*k}" height="${hw}" class="bus${down?' down':''}"/>
-      <text class="pn${down?' out':''}" transform="translate(${x+(an==='start'?-6*k:an==='end'?6*k:0)},${low?y2+18*k:y1-8*k}) scale(${k})" text-anchor="${an}">${nm}${down?' (OUT)':''}${!edit&&!down&&S.caps&&S.caps[id]?(q=>`<tspan class="pl" x="0" dy="${low?14:-15}" style="fill:var(${q>.9?'--fault':q>.75?'--warn':'--muted'})">${Math.round(q*100)}%</tspan>`)(primLoad(sol,id)/S.caps[id]):''}</text><title>${n.name}, 33/11 kV${down?'. Transformer out of service':''}</title></g>`;
+      <text class="pn${down?' out':''}" transform="translate(${x+(an==='start'?-6*k:an==='end'?6*k:0)},${low?y2+18*k:y1-8*k}) scale(${k})" text-anchor="${an}">${nm}${down?' (OUT)':''}${!edit&&!down&&S.caps&&S.caps[id]?(q=>`<tspan class="pl" x="0" dy="${low?14:-15}" style="fill:var(${q>.9?'--fault':q>.75?'--warn':'--ink'})">${Math.round(q*100)}%</tspan>`)(primLoad(sol,id)/S.caps[id]):''}</text><title>${n.name}, 33/11 kV${down?'. Transformer out of service':''}</title></g>`;
   });
   // substations: a plate with the name and customer count inside, and a bar in the colour of the circuit feeding it
   RMUS.forEach(id=>{
@@ -4738,7 +4752,7 @@ function schemSvg(edit,sw,sol){
     h+=`<g class="node${lost?' offp':off?' deadp':''}${g?' genp':''}" data-k="node" data-id="${id}" transform="translate(${f1(x)},${f1(y)}) scale(${k})" tabindex="0" role="button" aria-label="${say}"><title>${n.name}${n.code?' ('+n.code+')':''}</title>${lost?`<rect class="alarm" x="${-W/2-2.5}" y="${-H/2-2.5}" width="${W+5}" height="${H+5}" rx="5"/>`:''}${b}</g>`;
   });
   // a small gauge under each breaker: how much of its rating the circuit is carrying
-  if(!edit){ const ld=twinLoads(sol); CBIDS.forEach(id=>{ if(ld[id]==null) return; const [cid,e]=id.split(':'), s=swSpot(CBL[cid],e), q=ld[id]; h+=`<g class="lmeter" transform="translate(${f1(s.x)},${f1(s.y+13.5*k)}) scale(${k})" pointer-events="none"><rect class="bk" x="-11" y="0" width="22" height="4.6" rx="2"/><rect x="-10" y="1" width="${(20*Math.min(1,q)).toFixed(1)}" height="2.6" rx="1" style="fill:var(${q>.9?'--fault':q>.75?'--warn':CB[id].color})"/></g>`; });
+  if(!edit){ const ld=twinLoads(sol); CBIDS.forEach(id=>{ if(ld[id]==null) return; const [cid,e]=id.split(':'), s=swSpot(CBL[cid],e), far=swSpot(CBL[cid],other(e)), q=ld[id], gen=N[CBL[cid][other(e)]].gen, H=gen?5:14, x0=far.x<s.x-1?-33:-9, c=q>.9?'--fault':q>.75?'--warn':CB[id].color; h+=`<g class="lmeter" transform="translate(${f1(s.x)},${f1(s.y+12.5*k)}) scale(${k})" pointer-events="none"><rect class="bk" x="${x0}" y="0" width="42" height="${H}" rx="2.5"/><rect x="${x0+1.5}" y="1.500" width="${(39*Math.min(1,q)).toFixed(1)}" height="${H-3}" rx="1.500" style="fill:var(${c})" opacity="${gen?1:.62}"/>${gen?'':`<text x="${x0+21}" y="11" text-anchor="middle">${Math.round(q*100)}%</text>`}</g>`; });
     CABLES.forEach(c=>{ if(!wornOut(c.id)) return; const a=swSpot(c,'a'), b=swSpot(c,'b'), p=spts(c), m=p.length>2?p[Math.floor(p.length/2)]:[(a.x+b.x)/2,(a.y+b.y)/2]; if(S.tested[c.id]||docsOn()&&permitOn(c.id)||S.faults.some(f=>f.cable===c.id&&f.active)) return; marks+=wornMark(m[0],m[1]+(a.hz?11:0)*k,k); }); }
   // switches: breakers are square, the rest are round; filled is closed and hollow is open
   CABLES.forEach(c=>{ const A=swSpot(c,'a'), B=swSpot(c,'b'), half=dist([A.x,A.y],[B.x,B.y])/2/k;
@@ -5158,7 +5172,7 @@ function twDist(on,w,h){ const d=new Float32Array(w*h).fill(1e6), D=1.414; for(l
   for(let y=h-1;y>=0;y--) for(let x=w-1;x>=0;x--){ const i=y*w+x; let v=d[i]; if(!v) continue; if(x<w-1) v=Math.min(v,d[i+1]+1); if(y<h-1){ v=Math.min(v,d[i+w]+1); if(x) v=Math.min(v,d[i+w-1]+D); if(x<w-1) v=Math.min(v,d[i+w+1]+D); } d[i]=v; }
   return d; }
 // land colours: muted, earthy and close together, so the network is always the brightest thing on the map
-const TW_LAND={grass:[103,117,80],pasture:[110,126,82],meadow:[95,114,74],wheat:[166,150,99],barley:[156,149,106],plough:[120,99,77],rape:[158,152,76],hay:[137,142,92],hedge:[62,78,51],wood:[56,78,53],
+const TW_LAND={grass:[103,117,80],pasture:[110,126,82],meadow:[95,114,74],wheat:[129,130,88],barley:[126,130,92],plough:[108,103,77],rape:[124,132,79],hay:[118,128,85],hedge:[62,78,51],wood:[56,78,53],
   sand:[200,186,148],wetsand:[164,154,124],surf:[164,154,124],water:[62,103,117],waterd:[47,85,101],paving:[124,126,116],kerb:[118,121,104],road:[104,106,100],kerb2:[122,124,113],street:[112,114,107],roadline:[104,106,100],
   ballast:[106,101,92],sleeper:[84,76,68],railtop:[168,170,168],airgrass:[116,128,86],runway:[73,77,81],taxi:[88,92,95],apron:[134,137,136],paint:[214,214,204],shallow:[164,154,124]};
 function startTwinMap(st,houses){
@@ -5191,7 +5205,7 @@ function startTwinMap(st,houses){
     await breathe();
     // which field is this? each one gets its own tint and direction of ploughing
     const fc=mkC(gw,gh), fg=fc.getContext('2d',{willReadFrequently:true}); world(fg); (st.fields||[]).forEach((f,i)=>{ fg.fillStyle=`rgb(${(i+1)&255},${(i+1)>>8},128)`; fg.beginPath(); f.c.forEach((p,k)=>k?fg.lineTo(p[0],p[1]):fg.moveTo(p[0],p[1])); fg.closePath(); fg.fill(); }); const fd=fg.getImageData(0,0,gw,gh).data;
-    const FT=(st.fields||[]).map((f,i)=>{ const a=-.13+(pxh(i,3,1)<.45?Math.PI/2:0)+(pxh(i,5,1)-.5)*.2; return {l:1+(pxh(i,1,1)-.5)*.17,w:(pxh(i,2,1)-.5)*10,c:Math.cos(a)*1.25,s:Math.sin(a)*1.25}; });
+    const FT=(st.fields||[]).map((f,i)=>{ const a=-.13+(pxh(i,3,1)<.45?Math.PI/2:0)+(pxh(i,5,1)-.5)*.2; return {l:1+(pxh(i,1,1)-.5)*.1,w:(pxh(i,2,1)-.5)*6,c:Math.cos(a)*1.25,s:Math.sin(a)*1.25}; });
     // ---- the painting itself
     const out=new ImageData(cw,ch), O=out.data, PT=PX_T.map(k=>TW_LAND[k]||TW_LAND.grass), KI={}; PX_T.forEach((k,i)=>KI[k]=i);
     const hillK=new Set(['h0','h1','h2','h3','h4','h5','contour'].map(k=>KI[k])), rowK=new Set(['wheat','barley','plough','hay'].map(k=>KI[k])), hard=new Set(['runway','taxi','apron','paint','road','street','railtop','sleeper','roadline'].map(k=>KI[k])), wat=new Set([KI.water,KI.waterd]), seaK=new Set([KI.sea,KI.shallow,KI.surf,KI.wetsand]);
@@ -5247,6 +5261,16 @@ function startTwinMap(st,houses){
       TW.url=URL.createObjectURL(blob); TW.st=st; TW.box=bx; TW.busy=null; TW.wins=wins; dirty=true; if(UI.mode==='play'&&UI.view==='m') render(); },'image/jpeg',.93);
   })().catch(e=>{ console.error('Digital twin map failed',e); TW.busy=null; TW.failed=st; });
 }
+// the towns' own building styles: Ohmsford is an old stone market town, Voltcombe a painted seaside resort, Joulebury modern
+// brick and glass, Faraday Head a whitewashed fishing village, and Port Ampere a city with brick warehouses behind the docks
+const TW_TOWN={
+  'Ohmsford':{wall:['#cdb98f','#c4b089','#d3c29d','#bca983'],roof:['#7b6f61','#6d675f','#857763','#75695a'],door:['#4f6a4f','#6e3f37','#3f5566'],stack:'#b7a27c',chim:.85,garden:.6},
+  'Voltcombe':{wall:['#dbb9ad','#b9cfd6','#e0d3a6','#c3d4b9','#e6e1d6','#d2bcd0'],roof:['#66727b','#737d84','#8b6a5e'],door:['#eceae2','#49697d','#a4574b'],stack:'#d8d2c6',chim:.3,garden:.15,h:4.6,d:.6},
+  'Joulebury':{wall:['#a8705a','#b27c64','#9c6a57'],roof:['#5c6369','#6a7076','#4f585f'],glass:['#5f8797','#6c8f9b','#54798c'],door:['#e8e6de','#38505f'],stack:'#8a5a49',garden:.75},
+  'Faraday Head':{wall:['#ebe8df','#e3e2dc','#f0ede4'],roof:['#4c565e','#58616a','#454f57'],door:['#2f6c93','#b0483a','#2f7a68','#c9973f'],stack:'#e6e2d8',chim:.95,w:.7,d:.56,h:2.8},
+  docks:{wall:['#94594a','#86503f','#9f6552'],roof:['#5f666a','#6d7274','#7a5a4c']},
+  country:{wall:['#d6cfbd','#cbc3b0','#dcd6c8'],roof:['#9c875a','#84695c','#7d7a76'],door:['#4f6a4f','#5a4a3c'],stack:'#a08c72',chim:.7,garden:.5}};
+const twinTown=towns=>(x,y)=>{ let bn=null, bd=1.75; towns.forEach(t=>{ if(!t.name) return; const [a,b]=toLocal(t,x,y), q=Math.hypot(a/(t.r[0]+8),b/(t.r[1]+8)); if(q<bd){ bd=q; bn=t.name; } }); return bn==='Port Ampere'&&y>694&&x<800?'docks':bn||'country'; };
 // ---- what stands on the ground: every building is a simple lit model, with the same light, angle and materials
 function twinObjects(K,flush){
   const {g,sg,st,scn,houses,classAt,KI}=K, d=NET.decor, wins=[], sprites=[], put=(y,f)=>sprites.push([y,f]), UP=.62, S_=shadeHex;
@@ -5279,14 +5303,48 @@ function twinObjects(K,flush){
   const facing=(x,y)=>{ let bd=1e9, a=0; segs.forEach(s=>{ const q=distSeg([x,y],s[0],s[1]); if(q<bd&&dist(s[0],s[1])>4){ bd=q; a=Math.atan2(s[1][1]-s[0][1],s[1][0]-s[0][0]); } }); while(a>Math.PI/4) a-=Math.PI/2; while(a<-Math.PI/4) a+=Math.PI/2; return a; };
   const ROOF=['#7d7a76','#6b7177','#8f7263','#9a8071','#75706b','#84695c','#6f7880'], WALL=['#c9c4b6','#bdb6a6','#d2cdc1','#b5b3ab'], FLAT=['#a3a6a4','#8e9498','#b2afa5','#999c9d','#85898c'], FW=['#a9adaf','#c2bdb1','#8f979d','#b8b4a9','#788891'];
   const PAc=(d.towns||[]).find(t=>t.name==='Port Ampere');
-  houses.forEach(b=>{ const a=facing(b.x,b.y), h=pxh(b.x*5|0,b.y*5|0,3), h2=pxh(b.x*5|0,b.y*5|0,9);
-    if(b.flat){ const near=PAc?1-clamp01(Math.hypot((b.x-PAc.c[0])/PAc.r[0],(b.y-PAc.c[1])/PAc.r[1])):0, H=5+h*5+near*near*16*(h2>.35?1:.4), w=b.w*.92, dp=b.h*.86, wall=FW[h2*5|0], roof=FLAT[h*5|0];
-      block(b.x,b.y,w,dp,H,a,wall,roof,t=>{ const co=Math.cos(a), si=Math.sin(a), m=[(t[0][0]+t[2][0])/2,(t[0][1]+t[2][1])/2];
+  const townOf=twinTown(R.towns), TS=TW_TOWN, pickC=(a,v)=>a[Math.min(a.length-1,v*a.length|0)];
+  // a flat roof point: u across the front, v from the back edge to the front one
+  const onRoof=(t,u,v)=>{ const p=[t[0][0]+(t[1][0]-t[0][0])*u,t[0][1]+(t[1][1]-t[0][1])*u], q=[t[3][0]+(t[2][0]-t[3][0])*u,t[3][1]+(t[2][1]-t[3][1])*u]; return [p[0]+(q[0]-p[0])*v,p[1]+(q[1]-p[1])*v]; };
+  houses.forEach(b=>{ const a=facing(b.x,b.y), h=pxh(b.x*5|0,b.y*5|0,3), h2=pxh(b.x*5|0,b.y*5|0,9), h3=pxh(b.x*5|0,b.y*5|0,13), tn=townOf(b.x,b.y), T=TS[tn]||TS.country, co=Math.cos(a), si=Math.sin(a);
+    if(tn==='docks'){ // brick warehouses with saw-tooth or pitched roofs
+      const w=b.w*(b.flat?.98:.86), dp=b.h*.78, wall=pickC(T.wall,h), roof=pickC(T.roof,h2);
+      if(b.flat) block(b.x,b.y,w,dp,5.4,a,wall,roof,t=>{ for(let k=0;k<4;k++){ g.fillStyle=S_(roof,1.2); quad(g,[onRoof(t,k/4+.02,.05),onRoof(t,k/4+.15,.05),onRoof(t,k/4+.15,.95),onRoof(t,k/4+.02,.95)]); g.fillStyle='rgba(150,190,205,.55)'; quad(g,[onRoof(t,k/4+.17,.08),onRoof(t,k/4+.21,.08),onRoof(t,k/4+.21,.92),onRoof(t,k/4+.17,.92)]); }
+        for(let c=0;c<3;c++){ const x=t[3][0]+(t[2][0]-t[3][0])*(c+.5)/3, y=t[3][1]+(t[2][1]-t[3][1])*(c+.5)/3; g.fillStyle=c===1?'#3d5663':'rgba(35,44,50,.6)'; g.fillRect(x-1.1,y+1.2,2.2,2.1); if(c!==1) wins.push([x-.9,y+1.3,b.n]); } });
+      else { house(b.x,b.y,w,dp,4.4,a,wall,roof); wins.push([b.x-1.6,b.y+dp/2-2.1,b.n]); }
+      return; }
+    if(b.w&&!b.flat&&tn!=='Port Ampere'){ const w=b.w*(T.w||.78), dp=b.h*(T.d||.62), H=(T.h||3.2)*(.9+h3*.25), wall=pickC(T.wall,h), roof=pickC(T.roof,h2);
+      if(tn==='Joulebury'&&h3<.4){ // offices: glass, with panels or planting on the roof
+        block(b.x,b.y,b.w*.92,b.h*.74,5.5+h*3,a,pickC(T.glass,h),'#a9b1b2',t=>{ const gr=h2<.5; for(let k=0;k<3;k++){ g.fillStyle=gr?'#7d9866':'#2b4159'; quad(g,[onRoof(t,.1+k*.28,.2),onRoof(t,.32+k*.28,.2),onRoof(t,.32+k*.28,.8),onRoof(t,.1+k*.28,.8)]); }
+          for(let f=0;f<2;f++) for(let c=0;c<5;c++){ const x=t[3][0]+(t[2][0]-t[3][0])*(c+.5)/5, y=t[3][1]+(t[2][1]-t[3][1])*(c+.5)/5+.8+f*1.7; g.fillStyle='rgba(196,226,236,.55)'; g.fillRect(x-.7,y,1.4,1); if((c+f)%2) wins.push([x-.7,y,b.n]); } }); return; }
+      house(b.x,b.y,w,dp,H,a,wall,roof);
+      const fx=(u,v)=>[b.x+co*w*u-si*dp*v,b.y+si*w*u+co*dp*v];
+      put(b.y+dp/2+.02,()=>{ const up=H*UP, F=(u,z)=>{ const p=fx(u,.5); return [p[0],p[1]-z]; };
+        // door and windows on the street front, and a chimney on the ridge
+        g.fillStyle=pickC(T.door,h3); const D=F(-.08,0); g.fillRect(D[0]-.55,D[1]-1.65,1.1,1.6); g.fillStyle='rgba(38,50,60,.62)'; [-.32,.18,.36].forEach(u=>{ const p=F(u,up*.72); g.fillRect(p[0]-.6,p[1]-.4,1.2,1); });
+        if(T.chim&&h3<T.chim){ const p=fx(h<.5?-.32:.32,0), y=p[1]-up-dp*.3*UP; g.fillStyle=S_(T.stack,.8); g.fillRect(p[0]-.7,y-1.7,1.4,2.4); g.fillStyle=S_(T.stack,1.15); g.fillRect(p[0]-.7,y-1.9,1.4,.6); }
+        if(tn==='Voltcombe'&&h2<.45){ const A=F(-.4,up*.5), B=F(.4,up*.5), n=6; for(let k=0;k<n;k++){ const p=[A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n], q=[A[0]+(B[0]-A[0])*(k+1)/n,A[1]+(B[1]-A[1])*(k+1)/n]; g.fillStyle=k%2?'#eeece4':pickC(['#c8705f','#5f8fa8','#c99b4f'],h); quad(g,[p,q,[q[0]+.3,q[1]+1.1],[p[0]+.3,p[1]+1.1]]); } } });
+      // a strip of garden behind, with a hedge
+      if(T.garden&&h3<T.garden){ const p=fx(0,-.98); pad(p[0],p[1],w*.95,dp*.7,a,h<.5?'#76905a':'#829660','rgba(62,84,48,.75)'); }
+      wins.push([b.x-1.6,b.y+b.h*.31-1.7,b.n]); if(h<.5) wins.push([b.x+1.4,b.y+b.h*.31-1.7,b.n]); return; }
+    if(b.flat){ const near=PAc?1-clamp01(Math.hypot((b.x-PAc.c[0])/PAc.r[0],(b.y-PAc.c[1])/PAc.r[1])):0, H=5+h*5+near*near*16*(h2>.35?1:.4), w=b.w*.92, dp=b.h*.86, wall=FW[h2*5|0], roof=near>.25&&h3<.3?'#7f9a6c':FLAT[h*5|0];
+      block(b.x,b.y,w,dp,H,a,wall,roof,t=>{ const m=[(t[0][0]+t[2][0])/2,(t[0][1]+t[2][1])/2];
         // a darker deck inside the parapet, plant on the roof, and rows of windows down the street front
         g.fillStyle=S_(roof,.86); quad(g,t.map(p=>[p[0]+(m[0]-p[0])*.13,p[1]+(m[1]-p[1])*.13])); g.fillStyle=S_(roof,1.16); quad(g,rect(m[0]+co*(h-.5)*w*.4,m[1]+si*(h-.5)*w*.4-.8,w*.26,dp*.22,a)); g.fillStyle=S_(roof,.62); quad(g,rect(m[0]+co*(h-.5)*w*.4,m[1]+si*(h-.5)*w*.4+dp*.11-.4,w*.26,.8,a));
         const fl=Math.max(2,Math.floor(H*UP/1.9)); for(let f=0;f<fl;f++) for(let c=0;c<4;c++){ const u=(c+.5)/4, x=t[3][0]+(t[2][0]-t[3][0])*u, y=t[3][1]+(t[2][1]-t[3][1])*u+1+f*1.9; g.fillStyle='rgba(38,54,68,.62)'; g.fillRect(x-.8,y,1.6,.9); if(pxh(x*3|0,y*3|0,4)<.5) wins.push([x-.8,y,b.n]); } }); }
     else { house(b.x,b.y,b.w*.78,b.h*.62,3.2,a,WALL[h*4|0],ROOF[h2*7|0]); wins.push([b.x-1.6,b.y+b.h*.31-1.7,b.n]); if(h<.5) wins.push([b.x+1.4,b.y+b.h*.31-1.7,b.n]); } });
   houses.forEach((b,i)=>{ for(let k=0;k<2;k++){ if(pxh(i,k,21)>.46) continue; const s=pxh(i,k,22)<.5?-1:1, x=b.x+s*(b.w*.62+1.5+pxh(i,k,23)*3), y=b.y+(pxh(i,k,24)-.4)*b.h, c=classAt(x,y); if(c===KI.grass&&segs.every(q=>distSeg([x,y],q[0],q[1])>5)) tree(x,y,1.7+pxh(i,k,25)*1.7); } });
+  // one set piece for each town, on open ground close to its middle
+  const taken=[...Object.values(N).map(n=>[...n.m,20]),...houses.map(b=>[b.x,b.y,b.w*.62]),...(d.landmarks||[]).map(l=>[l[0],l[1],24]),[...NET.depot,26]], G0=new Set([KI.grass,KI.pasture,KI.meadow,KI.paving]);
+  const spot=(name,r)=>{ const t=R.towns.find(q=>q.name===name); if(!t) return null; for(let q=0;q<70;q+=2.5) for(let k=0;k<20;k++){ const x=t.c[0]+Math.cos(k*.314*2)*q, y=t.c[1]+Math.sin(k*.314*2)*q; if(taken.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[2]+r)||segs.some(s=>distSeg([x,y],s[0],s[1])<r+4)) continue; if([[0,0],[r,0],[-r,0],[0,r],[0,-r]].every(o=>G0.has(classAt(x+o[0],y+o[1])))){ taken.push([x,y,r]); return [x,y]; } } return null; };
+  const SETS={
+    'Ohmsford':[8,(x,y)=>{ pad(x,y,17,13,0,'#a49b86','#7d765f'); [[-5,-3],[0,-3.5],[5,-3],[-4.5,3.5],[4.500,3.5]].forEach(([a,b],i)=>{ block(x+a,y+b,3.4,2.4,1.6,0,'#d8d2c2',['#b65f4e','#5d8296','#c39a48','#6f8d62','#a9687f'][i],t=>{ g.fillStyle='rgba(255,255,255,.65)'; for(let k=0;k<3;k++) quad(g,[onRoof(t,.1+k*.32,0),onRoof(t,.24+k*.32,0),onRoof(t,.24+k*.32,1),onRoof(t,.1+k*.32,1)]); }); }); drum(x,y+1.5,1.5,1.2,'#b9ae98','#cabfa8'); put(y+3.2,()=>line([[x,y+1],[x,y-4.5]],'#c9bea6',.9)); }],
+    'Voltcombe':[7,(x,y)=>{ put(y-60,()=>{ g.fillStyle='#8aa468'; g.beginPath(); g.ellipse(x,y,8,6.4,0,0,7); g.fill(); g.strokeStyle='#cfc6ad'; g.lineWidth=1; g.stroke(); }); drum(x,y,3.4,3.4,'#e6e3d8','#6f9aa3',(cx,cy)=>{ g.fillStyle='#8fb6bd'; g.beginPath(); g.moveTo(cx-3.4,cy); g.lineTo(cx,cy-3); g.lineTo(cx,cy+3); g.fill(); g.fillStyle='#e8e4d6'; g.fillRect(cx-.3,cy-4.200,.6,1.6); }); }],
+    'Joulebury':[8,(x,y)=>{ pad(x,y,17,13,0,'#74797b','#5b6063'); for(let r=0;r<2;r++) for(let k=0;k<6;k++){ const X=x-6.6+k*2.65, Y=y-3+r*6.4; put(Y+1,()=>{ if(pxh(k,r,31)<.75){ g.fillStyle=['#c9cdcf','#4d6f86','#8f4f47','#3e464b','#b7b2a4'][pxh(k,r,32)*5|0]; g.fillRect(X-.75,Y-1.5,1.5,3); g.fillStyle='rgba(25,36,44,.7)'; g.fillRect(X-.55,Y-.7,1.1,.7); } g.fillStyle='rgba(235,238,236,.6)'; g.fillRect(X+1.15,Y-1.7,.25,3.4); }); } block(x,y-.1,14,2,3,0,'#8c979c','#2b4159'); }],
+    'Faraday Head':[6,(x,y)=>{ pad(x,y,13,9,0,'#8f897a'); [[-3.5,-1.500],[2.500,1.5]].forEach(([a,b],i)=>{ shadow(rect(x+a,y+b,6,2,0),1); put(y+b,()=>{ g.fillStyle=['#a5503f','#3f6f8c'][i]; quad(g,[[x+a-3,y+b-1.1],[x+a+2,y+b-1.1],[x+a+3.6,y+b],[x+a+2,y+b+1.1],[x+a-3,y+b+1.1]]); g.fillStyle='#e6e4da'; g.fillRect(x+a-1.8,y+b-.9,1.7,1.5); }); }); [[-4.500,3],[-2.8,3.2],[4.6,-2.8]].forEach(([a,b])=>block(x+a,y+b,1.4,1.2,1,0,'#a07c4c','#b8925c')); }] };
+  Object.keys(SETS).forEach(k=>{ const p=spot(k,SETS[k][0]); if(p) SETS[k][1](p[0],p[1]); });
+  // parasols on Voltcombe's beach
+  for(let k=0,n=0;k<400&&n<16;k++){ const x=95+pxh(k,1,41)*70, y=440+pxh(k,2,41)*160; if(classAt(x,y)!==KI.sand||classAt(x-3,y)!==KI.sand||classAt(x+3,y)!==KI.sand) continue; n++; sg.beginPath(); sg.ellipse(x+1,y+1.2,1.5,1,0,0,7); sg.fill(); put(y,()=>{ const c=['#c8705f','#5f9ab0','#d8b35a','#e6e2d6'][k%4]; g.fillStyle=c; g.beginPath(); g.arc(x,y,1.5,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(x,y); g.arc(x,y,1.5,0,.8); g.fill(); g.beginPath(); g.moveTo(x,y); g.arc(x,y,1.5,3.1,3.9); g.fill(); }); }
   scn.farms.forEach(([x,y])=>{ pad(x,y,33,19,-.13,'#8d8570'); house(x-9,y-1,8,6.5,3.2,-.13,'#c9c4b6','#7d7a76'); house(x+5,y-3,14,7.5,4.5,-.13,'#8f938f','#6f777b'); house(x+7,y+6,9,5,3,-.13,'#9a8f7d','#84695c'); drum(x-2,y+7,2,7,'#aab0b2','#c3c7c8'); });
   // ---- substations: a fenced compound for each primary, a small kiosk for each distribution substation
   Object.keys(N).forEach(id=>{ const n=N[id], [x,y]=n.m;
@@ -5396,8 +5454,8 @@ function twinLabels(sel){
   const txt=(s,x,y,a,fs,sp=0)=>{ const w=px(fs*s.length*(.56+sp)), h=px(fs); return a==='start'?[x,y-h*.8,x+w,y+h*.28]:a==='end'?[x-w,y-h*.8,x,y+h*.28]:[x-w/2,y-h*.8,x+w/2,y+h*.28]; };
   const node=(id,force)=>{ const n=N[id], prim=n.kind==='primary', r=(prim?1.45:1)*mr+px(4), fs=prim?12.5:11.5, nm=prim?n.name.replace(/ Primary$/,''):n.name, two=prim||z!=='far', [x,y]=n.m, h=px(fs), ex=two?h*.95:0;
     const own=n.ml?n.ml[2]:'start', opts=[own==='end'?[-r,h*.33,'end']:own==='middle'?[0,n.ml[1]<0?-r-ex-h*.1:r+h*.8,'middle']:[r,h*.33,'start'],[r,h*.33,'start'],[-r,h*.33,'end'],[0,r+h*.8,'middle'],[0,-r-ex-h*.1,'middle'],[r*.8,-r*.7-ex*.6,'start'],[-r*.8,-r*.7-ex*.6,'end'],[r*.8,r*.9+h*.5,'start'],[-r*.8,r*.9+h*.5,'end']];
-    for(const o of opts){ const oy=two&&o[2]!=='middle'?o[1]-ex*.45:o[1], b=txt(nm,x+o[0],y+oy,o[2],fs); if(two) b[3]+=ex; if(b[0]<-10||b[2]>NET.w+10) continue; if(!hitB(b)){ add(b); at[id]=[o[0],oy,o[2]]; return; } }
-    if(force){ const o=opts[0]; at[id]=[o[0],o[1],o[2]]; add(txt(nm,x+o[0],y+o[1],o[2],fs)); } };
+    for(const o of opts){ const oy=two&&o[2]!=='middle'?o[1]-ex*.45:o[1], b=txt(nm,x+o[0],y+oy,o[2],fs); if(two) b[3]+=ex; if(b[0]<4||b[2]>NET.w-4) continue; if(!hitB(b)){ add(b); at[id]=[o[0],oy,o[2]]; return; } }
+    if(force){ const o=opts.find(o=>{ const b=txt(nm,x+o[0],y+o[1],o[2],fs); return b[0]>=4&&b[2]<=NET.w-4; })||opts[0]; at[id]=[o[0],o[1],o[2]]; add(txt(nm,x+o[0],y+o[1],o[2],fs)); } };
   if(sel&&sel.k==='node'&&N[sel.id]) node(sel.id,true); PRIMS.forEach(id=>node(id,true)); at.t=[]; 
   if(z!=='near') (d.labels||[]).filter(l=>l[3]==='town').forEach(l=>{ const s=String(l[2]).toUpperCase(); for(const dy of [0,-18,18,-34,34,50]){ const b=txt(s,l[0],l[1]+dy,'middle',14,.17); if(!hitB(b)){ add(b); at.t.push([l[0],l[1]+dy,s,'tw-town']); return; } } });
   RMUS.filter(n=>S.on[n]===false).sort((a,b)=>N[b].cust-N[a].cust).forEach(n=>{ if(!at[n]) node(n); });
@@ -5414,7 +5472,7 @@ function twinNodes(sol,sel){
     if(n.kind==='primary'){ const dn=S.primDown&&S.primDown[id], ld=S.caps&&S.caps[id]?primLoad(sol,id)/S.caps[id]:null, ov=ld!=null&&ld>1;
       // the symbol for a transformer: two linked rings
       h+=`<g class="node tw-n prim${dn?' down':ov?' over':''}" data-k="node" data-id="${id}" transform="translate(${n.m[0]},${n.m[1]})" tabindex="0" role="button" aria-label="${n.name}${dn?', out of service':''}"><g class="mk">${isSel?'<rect x="-19" y="-19" width="38" height="38" rx="7" class="tw-sel"/>':''}<rect class="halo2" x="-16" y="-16" width="32" height="32" rx="5"/><rect class="pl" x="-14" y="-14" width="28" height="28" rx="4"/><circle class="tx" cx="0" cy="-3.6" r="5.6"/><circle class="tx" cx="0" cy="3.6" r="5.6"/></g></g>`;
-      names+=lab(id,n.name.replace(/ Primary$/,''),dn?'Transformer out':ld!=null?`33/11 kV · ${Math.round(ld*100)}%`:'33/11 kV',' p'+(dn||ov?' bad':'')); return; }
+      names+=lab(id,n.name.replace(/ Primary$/,''),dn?'Transformer out':ld!=null?`${z==='far'?'':'33/11 kV · '}<tspan class="${ld>.9?'lo':ld>.75?'mi':'lk'}">${Math.round(ld*100)}%</tspan>`:'33/11 kV',' p'+(dn||ov?' bad':'')); return; }
     const lv=sol.feed[id], cut=!!lv&&n.cust>0&&!S.on[id], off=!lv, lost=off&&n.cust?n.cust:cut?offAt(id):0, c=off?'var(--fault)':col(lv), fp=S.fpi[id], flag=fp&&(fp.known?fp.trip||off:off)?fp:null, hot=lv&&load[lv]>.9;
     const glyph=n.gen?(n.wind?'<path class="gl" d="M0,0V-6M0,0L5.2,3M0,0L-5.2,3"/><circle r="1.3" class="gd"/>':'<circle r="2.6" class="gd"/><path class="gl" d="M0-6.500v1.800M0 4.700v1.800M-6.500 0h1.800M4.700 0h1.800M-4.600-4.600l1.200 1.200M3.400 3.400l1.200 1.200M-4.600 4.600l1.200-1.200M3.400-3.400l1.200-1.200"/>'):n.hospital?'<path class="gd" d="M-1.700,-5.400h3.400v3.700h3.700v3.400h-3.700v3.700h-3.400v-3.700h-3.700v-3.400h3.700z"/>':z==='far'?`<circle r="3.4" style="fill:${c}"/>`:`<text class="cd" y="2.9">${n.code||''}</text>`;
     h+=`<g class="node tw-n${lost?' offc':off?' deadn':''}${hot?' hot':''}" data-k="node" data-id="${id}"${lv?` data-cb="${lv}"`:''} transform="translate(${n.m[0]},${n.m[1]})" tabindex="0" role="button" aria-label="${n.name}${lost?`, ${fmtN(lost)} customers off`:''}"><g class="mk">${isSel?'<circle r="16" class="tw-sel"/>':''}${lost?'<circle class="tw-pulse" r="11"/>':''}<circle class="halo2" r="12.500"/><circle class="pl" r="10" style="stroke:${c}"/>${glyph}${n.remote&&z!=='far'?'<circle cx="8" cy="-8" r="3" class="rdot"/>':''}${flag?`<g class="tw-flag ${flag.known?flag.trip?'trip':'clear':'unk'}" transform="translate(-8,-8)"><circle r="5"/>${flag.known?'<path d="M-1.500,3V-3L3,-1.300L-1.500,.4"/>':'<text y="2.700">?</text>'}</g>`:''}${S.theft[id]?'<g class="tw-haz" transform="translate(9,8)"><path d="M0,-6L6,5H-6Z"/><text y="3.800">!</text></g>':''}${z!=='far'&&!S.theft[id]?faceSvg(id,8.5,8.5,.75):''}</g></g>`;
@@ -5422,8 +5480,24 @@ function twinNodes(sol,sel){
   });
   return h+`<g pointer-events="none">${names}</g>`;
 }
+// Tags that would cover each other become one: "3 teams", which opens into a list when you point at it. Works on what is drawn,
+// so it can follow the vans between redraws.
+function tagGroups(){
+  const s=$('#svg'); if(!s||UI.view!=='m'||!twinOn()||UI.mode!=='play'||!S) return;
+  const els=[...s.querySelectorAll('[data-tg]')], m=parseFloat(s.style.getPropertyValue('--mz'))*(s.dataset.z==='far'?1.28:1)||1;
+  let g=els.map(e=>{ const p=(e.getAttribute('transform')||'').match(/-?[\d.]+/g)||[0,0], w=Math.max(24,e.dataset.tg.length*7+12)+(e.dataset.eta?33:0); return {m:[e],x:+p[0],y:+p[1],w,top:-24}; });
+  for(let again=true;again;){ again=false; for(let i=0;i<g.length&&!again;i++) for(let j=i+1;j<g.length;j++){ const a=g[i], b=g[j]; if(Math.abs(a.x-b.x)<(a.w+b.w)/2*m&&a.y+a.top*m<b.y-7*m&&b.y+b.top*m<a.y-7*m){ const n=a.m.length+b.m.length; a.x=(a.x*a.m.length+b.x*b.m.length)/n; a.y=(a.y*a.m.length+b.y*b.m.length)/n; a.m=a.m.concat(b.m); a.w=a.m.some(e=>e.dataset.eta)?98:62; g.splice(j,1); again=true; break; } } }
+  g=g.filter(q=>q.m.length>1); const inG=new Set(g.flatMap(q=>q.m)); els.forEach(e=>e.classList.toggle('ingrp',inG.has(e)));
+  let L=s.querySelector('#tw-groups'); if(!L){ L=document.createElementNS('http://www.w3.org/2000/svg','g'); L.id='tw-groups'; s.appendChild(L); }
+  const key=g.map(q=>q.m.map(e=>e.dataset.tg+(e.dataset.eta||'')).join()).join('|');
+  if(L.dataset.sig!==key){ L.dataset.sig=key; L.innerHTML=g.map((q,i)=>{ const eta=q.m.map(e=>e.dataset.eta).filter(Boolean).sort()[0], n=q.m.length, W=q.w, lab=q.m.every(e=>e.dataset.kind==='team')?`${n} teams`:`${n} units`, H=n*15+6;
+      return `<g class="tw-grp" data-i="${i}" role="img" aria-label="${lab} here: ${q.m.map(e=>e.dataset.tg+(e.dataset.eta?', arrives '+e.dataset.eta:'')).join('; ')}"><g class="mk"><g class="one"><rect class="bx" x="${-W/2}" y="-24" width="${W}" height="17" rx="3"/>${q.m.slice(0,4).map((e,k,a)=>`<rect x="${-W/2}" y="${-24+k*17/a.length}" width="4" height="${17/a.length}" style="fill:${e.dataset.col}"/>`).join('')}<text x="2" y="-11.5">${lab}${eta?`<tspan class="e"> ${eta}</tspan>`:''}</text></g>
+        <g class="all"><rect class="bx" x="-42" y="${-8-H}" width="84" height="${H}" rx="4"/>${q.m.map((e,k)=>`<rect x="-42" y="${-4-H+k*15}" width="4" height="13" style="fill:${e.dataset.col}"/><text class="l" x="-33" y="${5.5-H+k*15}">${e.dataset.tg}</text><text class="r" x="37" y="${5.5-H+k*15}">${e.dataset.eta||(e.dataset.busy?'busy':'here')}</text>`).join('')}</g></g></g>`; }).join(''); }
+  g.forEach((q,i)=>{ const e=L.children[i]; if(e) e.setAttribute('transform',`translate(${q.x.toFixed(1)},${q.y.toFixed(1)})`); });
+}
 // teams, vans and generators: a dark tag in the team's colour, with a pin to the exact spot
-const twinTag=(t,c,o={})=>{ const w=Math.max(22,t.length*7+11); return `<g class="mk tw-tag${o.busy?' busy':''}">${o.busy?`<circle class="wk" r="7" style="stroke:${c}"/>`:''}<circle r="3" style="fill:${c}"/><path d="M0,0V-9" style="stroke:${c}"/><rect x="${-w/2}" y="-23" width="${w}" height="15" rx="3"/><rect x="${-w/2}" y="-23" width="4" height="15" rx="1.500" style="fill:${c}"/><text x="2" y="-12">${t}</text>${o.eta?`<text class="e" y="-26.500">${o.eta}</text>`:''}</g>`; };
+const tagData=(t,c,kind,eta,busy)=>` data-tg="${t}" data-col="${c||'#a9bac4'}" data-kind="${kind}"${eta?` data-eta="${eta}"`:''}${busy?' data-busy="1"':''}`;
+const twinTag=(t,c,o={})=>{ const w=Math.max(22,t.length*7+11)+(o.eta?33:0); return `<g class="mk tw-tag${o.busy?' busy':''}">${o.busy?`<circle class="wk" r="7" style="stroke:${c}"/>`:''}<circle r="3" style="fill:${c}"/><path d="M0,0V-9" style="stroke:${c}"/><rect x="${-w/2}" y="-23" width="${w}" height="15" rx="3"/><rect x="${-w/2}" y="-23" width="4" height="15" rx="1.500" style="fill:${c}"/><text x="2" y="-12">${t}${o.eta?`<tspan class="e"> ${o.eta}</tspan>`:''}</text></g>`; };
 const TEAM_COL={responder:'#35b3a4',veg:'#79b45b',planned:'#5c9be0',sap:'#6fa8ec',ohl:'#d9a05a',jointer:'#b58be0'};
 // vehicles seen from high above
 const TWV={car:c=>`<rect x="-2.300" y=".300" width="5.200" height="2.600" rx=".9" fill="#0a141b" opacity=".4"/><rect x="-2.500" y="-1.200" width="5" height="2.400" rx=".8" fill="${c}"/><rect x="-.9" y="-.9" width="1.900" height="1.800" rx=".4" fill="#26343d"/><path class="tw-lamp" d="M2.500,-.9L10,-3V3L2.500,.9Z"/>`,
@@ -5441,6 +5515,7 @@ function twinFit(inRender){
   const s=$('#svg'); if(!s||UI.view!=='m') return; const vb=s.viewBox.baseVal, w=s.clientWidth, h=s.clientHeight; if(!vb||!vb.width||!w||!h) return;
   const u=1/Math.min(w/vb.width,h/vb.height), k=viewBounds()[2]/vb.width, old=UI.tw, b=Math.pow(2,Math.round(Math.log2(u)*6)/6), z=k<1.45?'far':k<2.9?'mid':'near'; UI.tw={k,b,z};
   const lw=2.3+.85*Math.log2(Math.max(1,k)); s.style.setProperty('--u',u.toFixed(4)); s.style.setProperty('--cw',(lw*u).toFixed(3)); s.style.setProperty('--mz',(twinR()*u/10).toFixed(4)); if(s.dataset.z!==z) s.dataset.z=z;
+  if(!inRender) tagGroups();
   if(!inRender&&twinOn()&&(old.b!==b||old.z!==z)&&!twinFit.t) twinFit.t=setTimeout(()=>{ twinFit.t=0; if(UI.view==='m'&&S&&UI.mode==='play') renderSvg(false); },60);
 }
 // zoomed well out, one art pixel is smaller than a screen pixel, so the picture is blended instead of dropping pixels
@@ -5778,6 +5853,7 @@ const BOAT_SVG={
 // a team's van is on the map only while it has a job: driving there, waiting on site or working
 const vanShown = cr=>!!cr.job;
 function crewOffsets(){
+  if(twinOn()) return S.crews.map(crewPos);   // the twin map groups their tags instead (tagGroups)
   // spread crews that share a spot so every badge stays visible
   const out=[];
   S.crews.forEach((cr,i)=>{ const p=crewPos(cr); let k=0; for(let j=0;j<i;j++) if(vanShown(S.crews[j])&&dist(crewPos(S.crews[j]),p)<4) k++; out.push([p[0]+k*14,p[1]-k*6]); });
@@ -5795,7 +5871,7 @@ function renderSvg(edit){
   svg.innerHTML=isS?schemSvg(edit,sw,sol):mapSvg(edit,sw,sol,sel);
   refocus(svg,key);
   if(!edit&&UI.hlNow) showHl(UI.hlNow);
-  if(!isS) try{ moveMovers(); if(UI.cktOn) twinCktPaint(); }catch(e){}
+  if(!isS) try{ tagGroups(); moveMovers(); if(UI.cktOn) twinCktPaint(); }catch(e){}
 }
 function mapSvg(edit,sw,sol,sel){
   const T=twinWanted(edit);
@@ -5906,12 +5982,12 @@ function mapSvg(edit,sw,sol,sel){
     const offs=crewOffsets();
     S.crews.forEach(cr=>{ const j=cr.job; if(j&&j.stage==='travel'&&j.path&&j.path.length>1) h+=`<polyline class="route${roleCls(cr)}" points="${j.path.map(p=>p.join(',')).join(' ')}"/>`; });
     S.crews.forEach((cr,i)=>{ if(!vanShown(cr)&&UI.follow!==i) return; const j=cr.job, eta=j&&j.stage==='travel'?`<text class="eta" y="-12">${fmtT(j.tArrive)}</text>`:'';
-      h+=`<g id="crew-${i}" class="van${roleCls(cr)}" transform="translate(${offs[i][0]},${offs[i][1]})" pointer-events="none">${T?twinTag(cr.tag,TEAM_COL[cr.role]||'#a9bac4',{eta:j&&j.stage==='travel'?fmtT(j.tArrive):'',busy:j&&j.stage==='work'})+'</g>':`<g${vanFace('c'+i,offs[i][0])}>${vanShape({fill:VAN_COL[cr.role]})}</g><text x="-6" y="1.2">${cr.tag}</text>${eta}${workIcon(cr)}</g>`}`; });
+      h+=`<g id="crew-${i}"${T?tagData(cr.tag,TEAM_COL[cr.role],'team',j&&j.stage==='travel'?fmtT(j.tArrive):'',j&&j.stage==='work'):''} class="van${roleCls(cr)}" transform="translate(${offs[i][0]},${offs[i][1]})" pointer-events="none">${T?twinTag(cr.tag,TEAM_COL[cr.role]||'#a9bac4',{eta:j&&j.stage==='travel'?fmtT(j.tArrive):'',busy:j&&j.stage==='work'})+'</g>':`<g${vanFace('c'+i,offs[i][0])}>${vanShape({fill:VAN_COL[cr.role]})}</g><text x="-6" y="1.2">${cr.tag}</text>${eta}${workIcon(cr)}</g>`}`; });
     // mobile generators: the unit parked by its substation, and the lorry on the road
     (S.gens||[]).forEach((g,i)=>{
       if(g.stage==='home') return;
       if(g.stage==='travel'&&g.path&&g.path.length>1) h+=`<polyline class="route gen" points="${g.path.map(p=>p.join(',')).join(' ')}"/>`;
-      if(T){ const p=g.stage==='on'||g.stage==='setup'?[N[g.node].m[0]-20,N[g.node].m[1]+4]:genSpread(i); h+=`<g id="${g.stage==='on'||g.stage==='setup'?'gensite':'gen'}-${i}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none">${twinTag(g.id,'#f0c64e',{busy:g.stage==='on',eta:g.stage==='travel'?fmtT(g.tArrive):''})}</g>`; return; }
+      if(T){ const p=g.stage==='on'||g.stage==='setup'?[N[g.node].m[0]-20,N[g.node].m[1]+4]:genSpread(i); h+=`<g id="${g.stage==='on'||g.stage==='setup'?'gensite':'gen'}-${i}"${tagData(g.id,'#f0c64e','gen',g.stage==='travel'?fmtT(g.tArrive):'',g.stage==='on')} transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none">${twinTag(g.id,'#f0c64e',{busy:g.stage==='on',eta:g.stage==='travel'?fmtT(g.tArrive):''})}</g>`; return; }
       if(g.stage==='on'||g.stage==='setup'){ const [x,y]=N[g.node].m; h+=`<g class="genunit" transform="translate(${x-34},${y-14})" pointer-events="none"><path d="M13,2 Q24,8 31,13" fill="none" stroke="#2a2a2a" stroke-width="1.4" stroke-dasharray="${g.stage==='on'?'':'2 2'}"/>${pixelOn()?genUnitPix():`<rect x="-13" y="-8" width="26" height="15" rx="2" fill="#f2c230" stroke="#6a5208" stroke-width="1"/><rect x="-10" y="-5" width="7" height="9" fill="#6a5208" opacity=".35"/><path d="M4,-5 L1,0 L4,0 L1,5" fill="none" stroke="#2a2205" stroke-width="1.4"/>${g.stage==='on'?'<circle class="fan" cx="9" cy="-11" r="2.5" fill="#cfcfcf" opacity=".8"/>':''}`}</g>`; }
       else { const p=genSpread(i); h+=`<g id="gen-${i}" class="genlorry" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none"><g${vanFace('g'+i,p[0])}>${vanShape({fill:'#e2b84a',stripe:.35})}</g><text x="-6" y="1.2" text-anchor="middle" style="font:700 8px var(--mono);fill:#2a2205">${g.id}</text>${g.stage==='travel'?`<text class="eta" y="-12">${fmtT(g.tArrive)}</text>`:''}</g>`; }
     });
@@ -5921,7 +5997,7 @@ function mapSvg(edit,sw,sol,sel){
       if(v.stage==='home') return;
       if(v.stage==='travel'&&v.path&&v.path.length>1) h+=`<polyline class="route wv" points="${v.path.map(p=>p.join(',')).join(' ')}"/>`;
       const p=vanPos(v), off=v.stage==='on'?[30,16]:[0,0];
-      h+=`<g id="wvan-${i}" transform="translate(${(p[0]+off[0]).toFixed(1)},${(p[1]+off[1]).toFixed(1)})">${T?twinTag(v.id||'WV','#c79be8',{busy:v.stage==='on',eta:v.stage==='travel'?fmtT(v.tArrive):''}):vanG(null,v.stage)}${!T&&v.stage==='travel'?`<text class="eta" y="-12">${fmtT(v.tArrive)}</text>`:''}</g>`;
+      h+=`<g id="wvan-${i}"${T?tagData(v.id||'WV','#c79be8','van',v.stage==='travel'?fmtT(v.tArrive):'',v.stage==='on'):''} transform="translate(${(p[0]+off[0]).toFixed(1)},${(p[1]+off[1]).toFixed(1)})">${T?twinTag(v.id||'WV','#c79be8',{busy:v.stage==='on',eta:v.stage==='travel'?fmtT(v.tArrive):''}):vanG(null,v.stage)}${!T&&v.stage==='travel'?`<text class="eta" y="-12">${fmtT(v.tArrive)}</text>`:''}</g>`;
     });
     RMUS.forEach(n=>{ if(S.flooded[n]&&!(S.flooded[n]==='damaged'&&S.flood&&S.flood.state==='receded')) { const [x,y]=N[n].m; h+=`<g class="flooded-water" pointer-events="none"><ellipse cx="${x}" cy="${y+4}" rx="52" ry="26"/><path d="M${x-34} ${y+8}q6-5 12 0t12 0t12 0M${x-8} ${y+20}q6-5 12 0t12 0t12 0M${x-30} ${y-8}q6-5 12 0t12 0" fill="none" stroke="#dff1ff" stroke-width="2" stroke-linecap="round"/></g>`; } });
     h+=moverLayer('air')+weatherFx();
@@ -6616,7 +6692,7 @@ function lightUpdate(){
   if(UI.view==='m') setSky(false);
   if(UI.view==='m'){ const offs=crewOffsets(); offs.forEach((p,i)=>{ const g=document.getElementById('crew-'+i); if(g) g.setAttribute('transform',`translate(${p[0]},${p[1]})`); });
     (S.gens||[]).forEach((g,i)=>{ const el=document.getElementById('gen-'+i); if(el){ const p=genSpread(i); el.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`); } });
-    (S.vans||[]).forEach((v,i)=>{ const el=document.getElementById('wvan-'+i); if(el&&(v.stage==='travel'||v.stage==='return')){ const p=vanPos(v); el.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`); } }); }
+    (S.vans||[]).forEach((v,i)=>{ const el=document.getElementById('wvan-'+i); if(el&&(v.stage==='travel'||v.stage==='return')){ const p=vanPos(v); el.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`); } }); tagGroups(); }
 }
 
 // ---------- Overlays ----------
@@ -6734,9 +6810,10 @@ function paintOverlay(){
       h=`<div class="mbox wide" role="dialog" aria-labelledby="ovt"><div class="rep-h">${sceneArt(S.scen)}<div><p class="eyebrow">${S.ctx&&S.ctx.label||SCEN_LABEL[S.scen]||''}</p><h2 id="ovt">Supply restored</h2>
         <p class="sub">Everyone back on at ${fmtT(st.t)}, ${Math.round(st.t-(S.firstAt||S.t0))} minutes after the first trip.</p>
         <div class="rep-r">${starRow(r.s,'xl')}<div class="res"><b>${(st.cml/Math.max(1,st.affected)).toFixed(0)} min</b><span>average time off</span></div></div></div></div>
-        ${statGrid(st)}
+        ${lessonHtml(st)}
+        ${moreHtml('How it went',`${fmtN(st.ci)} customers interrupted, ${st.ops} switching operations`,`${statGrid(st)}
         <p class="muted" style="margin:0">Three stars: average under ${r.lim[0]} minutes off, no overloads, no safety incidents, public confidence of at least 50%${S.diff==='trainee'?'':', and no exact-move hints or undos'}.</p>
-        ${debriefHtml(st)}
+        ${debriefHtml(st)}`)}
         <p style="margin:12px 0 0;font-size:14px">The job isn't finished: faulty cables still need repairing and the network is not in normal running.</p>
         <div class="mbtns"><button class="btn" data-act="m-continue">Repair and return to normal</button>${S.ctx&&S.ctx.type==='career'?'<button class="btn alt" data-act="finish-early">Hand the repairs to the next shift ('+money(handoverCost())+')</button>':'<button class="btn alt" data-act="home">Control room</button>'}</div></div>`;
     } else {
@@ -6745,12 +6822,12 @@ function paintOverlay(){
       h=`<div class="mbox wide" role="dialog" aria-labelledby="ovt"><div class="rep-h">${sceneArt(S.scen)}<div><p class="eyebrow">${S.ctx&&S.ctx.label||SCEN_LABEL[S.scen]||''} · ${SCEN_LABEL[S.scen]||''}</p><h2 id="ovt">${S.handedOver?'Shift handed over':S.scen==='planned'?'Planned work complete':'Incident closed'}</h2>
         <p class="sub">${S.handedOver?`Handed over at ${fmtT(S.closedAt)} with work still to do.`:`Normal running restored at ${fmtT(S.closedAt)}, ${Math.round(S.closedAt-(S.firstAt||S.t0))} minutes after the ${S.scen==='planned'?'shift began':'first trip'}.`}</p>
         <div class="rep-r">${starRow(r.s,'xl')}${S.endReport&&S.endReport.money?`<div class="res ${S.endReport.money.result<0?'bad':'good'}"><b>${money(S.endReport.money.result)}</b><span>${S.endReport.money.result<0?'over budget':'under budget'}</span></div>`:''}</div></div></div>
-        ${what?`<ul class="todo" style="margin-bottom:6px">${what}</ul>`:''}
         ${endReportHtml()}
-        ${statGrid(fin)}
+        ${lessonHtml(fin)}
+        ${moreHtml('How the shift went',`${fmtN(fin.ci)} customers interrupted, ${(fin.cml/Math.max(1,fin.affected)).toFixed(0)} minutes each on average`,`${what?`<ul class="todo" style="margin:0 0 8px">${what}</ul>`:''}${statGrid(fin)}
         ${fin.ci>st.ci?`<p class="muted" style="margin:0">Returning to normal interrupted ${fmtN(fin.ci-st.ci)} more customers. Where both feeders come from the same primary, close the NOP before opening the other point and nobody goes off.</p>`:'<p class="muted" style="margin:0">Nobody lost supply while you returned to normal running.</p>'}
-        ${debriefHtml(fin)}
-        ${S.ctx&&S.ctx.type==='daily'?'':`<div class="share"><b>Share this shift</b><textarea id="sum-text" readonly>${shiftSummary().text}</textarea><div class="btnrow" style="margin-top:6px"><button class="btn alt" data-act="sum-copy">Copy text</button><button class="btn alt" data-act="sum-img">Save as image</button></div></div>`}
+        ${debriefHtml(fin)}`)}
+        ${S.ctx&&S.ctx.type==='daily'?'':moreHtml('Share this shift','Copy a summary or save a picture',`<div class="share" style="margin:0"><textarea id="sum-text" aria-label="Summary to share" readonly>${shiftSummary().text}</textarea><div class="btnrow" style="margin-top:6px"><button class="btn alt" data-act="sum-copy">Copy text</button><button class="btn alt" data-act="sum-img">Save as image</button></div></div>`)}
         <div class="mbtns">${S.ctx&&S.ctx.type==='career'?'<button class="btn" data-act="career-start">Next career shift</button><button class="btn alt" data-act="home">Control room</button>':'<button class="btn" data-act="home">Back to the control room</button>'}${S.frames&&S.frames.length>1?'<button class="btn alt" data-act="replay">Watch the replay</button>':''}<button class="btn alt" data-act="m-view">View the network</button></div></div>`;
     }
   } else if(UI.overlay==='title'){
@@ -6934,7 +7011,7 @@ function situation(){
 }
 function renderSituation(){
   const el=$('#sitSec'); if(!el||!S||UI.mode!=='play') return;
-  $('#playSide').classList.toggle('picked',!!S.sel);
+  $('#playSide').classList.toggle('picked',!!S.sel); $('#playSide').classList.toggle('low',isSheet()&&(UI.sheet||SHEET_LOW)<=SHEET_LOW);
   const s=situation(), top=s.areas.slice(0,3), max=Math.max(1,...s.areas.map(a=>a[1])), n=s.items.length;
   const line=s.off?`off supply${n?`, ${plural(n,'incident')}`:''}`:n?`customers off, ${plural(n,'job')} open`:s.abn.length?`customers off, ${plural(s.abn.length,'switch','switches')} out of normal`:'customers off. All circuits normal.';
   const rest=s.areas.slice(3);
@@ -7797,13 +7874,14 @@ function timelineSvg(){
     <text x="${L-5}" y="${y(mx)+4}" text-anchor="end">${fmtN(mx)}</text><text x="${L-5}" y="${y(0)}" text-anchor="end">0</text>
     <text x="${L}" y="${H-4}">${fmtT(t0)}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${fmtT(t1)}</text>${marks}</svg>`;
 }
+const lessonHtml=st=>`<div class="brief lesson"><b>Mags's tip</b>${pickTip(st,expertCML())}</div>`;
+const moreHtml=(title,sub,body)=>`<details class="more"><summary><b>${title}</b><span>${sub}</span></summary><div>${body}</div></details>`;
 function debriefHtml(st){
   const exp=expertCML();
   return `<h3 style="margin-top:12px">Customers off over time</h3>${timelineSvg()}
     ${S.si?`<p class="muted" style="margin:4px 0 0">Short interruptions: ${fmtN(S.si)} customers lost supply for under 3 minutes while auto-reclose worked. These don't count towards CI or CML.</p>`:''}
     <p class="muted" style="margin:4px 0 0">Red markers show breaker trips.</p>
     ${exp?`<p style="font-size:14px;margin:10px 0 0"><b>Expert comparison:</b> a seasoned engineer would have lost about ${fmtN(exp)} customer-minutes. You lost ${fmtN(st.cml)}.</p>`:''}
-    <div class="brief" style="margin-top:10px"><b>Mags's tip</b>${pickTip(st,exp)}</div>
     ${(S.objectives||[]).length?`<div style="margin-top:10px">${objectivesHtml()}</div>`:''}`;
 }
 
@@ -8077,12 +8155,12 @@ const CONN_KINDS=[
 ];
 // peak load on every breaker with the career network as it stands, with a request added if given
 function careerPeak(extra){
-  const prev=NET, def=clone(MEGAWATT); applyUpgrades(def,CAREER.upg); applyCareerNet(def,{conns:CAREER.conns.concat(extra?[extra]:[]),reinforce:CAREER.reinforce,reinforce2:CAREER.reinforce2});
+  const back=peekNetwork(), def=clone(MEGAWATT); applyUpgrades(def,CAREER.upg); applyCareerNet(def,{conns:CAREER.conns.concat(extra?[extra]:[]),reinforce:CAREER.reinforce,reinforce2:CAREER.reinforce2});
   useNetwork(def); const sol=solve(normalSw()), out={};
   CBIDS.forEach(id=>{ out[id]={a:Math.round(cbLoad(sol,id,CAREER.growth)),r:CB[id].rating,name:CB[id].name,feeder:CB[id].feeder,cable:id.split(':')[0]}; });
   const prims={}; PRIMS.forEach(p=>{ prims[p]={a:CBIDS.reduce((a,id)=>a+(CB[id].prim===p?out[id].a:0),0),r:txCap(p,CAREER.upg),name:N[p].name,up:(CAREER.upg.tx||[]).includes(p)}; });
   const fed={}; if(extra) CBIDS.forEach(id=>{ const k=islandOfCB(sol,id); if(k!=null&&sol.islands[k].nodes.includes(extra.node)) fed.cb=id; });
-  useNetwork(prev); return {cbs:out,cb:fed.cb,prims,prim:fed.cb&&MEGAWATT.cables.find(x=>x.id===fed.cb.split(':')[0]).a};
+  back(); return {cbs:out,cb:fed.cb,prims,prim:fed.cb&&MEGAWATT.cables.find(x=>x.id===fed.cb.split(':')[0]).a};
 }
 function makeConnRequest(){
   const k=CONN_KINDS[Math.floor(Math.random()*CONN_KINDS.length)], nodes=Object.keys(MEGAWATT.nodes).filter(n=>MEGAWATT.nodes[n].kind!=='primary'&&MEGAWATT.nodes[n].cust>0);
@@ -8090,7 +8168,7 @@ function makeConnRequest(){
   const r={kind:k.kind,node,cust:rr(k.cust),amps:rr(k.amps),week:CAREER.week}; r.fee=Math.round(((r.cust||0)*AMPS+(r.amps||0))*k.fee/10)*10+2000;
   return r;
 }
-function connText(r){ const prev=NET; useNetwork(MEGAWATT); const K=CONN_KINDS.find(k=>k.kind===r.kind), t=K.what(r.node,r); useNetwork(prev); return t; }
+function connText(r){ const back=peekNetwork(); useNetwork(MEGAWATT); const K=CONN_KINDS.find(k=>k.kind===r.kind), t=K.what(r.node,r); back(); return t; }
 function acceptConn(yes){
   const r=CAREER.connReq; if(!r) return;
   if(yes){ CAREER.conns.push(r); CAREER.capital+=r.fee; toast(`Connection agreed: ${money(r.fee)} added to the network fund.`); sfx('chime'); }
@@ -8153,15 +8231,15 @@ function careerAfterShift(rep){
 }
 function assetsHtml(){
   const c=CAREER; if(!c) return ''; ensureAssets(c);
-  const prev=NET; useNetwork(MEGAWATT);
+  const back=peekNetwork(); useNetwork(MEGAWATT);
   const rows=CABLES.slice().sort((a,b)=>c.assets[a.id]-c.assets[b.id]).map(x=>{ const v=Math.round(c.assets[x.id]), band=condBand(v), cost=x.oh?REPLACE_COST.oh:REPLACE_COST.ug;
     return `<li class="asset ${band}"><div><b>${cableName(x)}</b><span class="muted">${x.oh?'Overhead line':'Underground cable'} · ${band} condition</span><span class="cbar"><i style="width:${v}%"></i></span></div>
-      <div class="buy"><span class="cv">${v}</span><button class="btn alt small" data-act="asset-replace" data-c="${x.id}" ${c.capital<cost||v>=90?'disabled':''}>${x.oh?'Refurbish':'Replace'} ${money(cost)}</button></div></li>`; }).join('');
-  useNetwork(prev);
+      <div class="buy"><span class="cv">${v}</span><button class="btn alt small" data-act="asset-replace" data-c="${x.id}" ${c.capital<cost||v>=90?'disabled':''}>${x.oh?'Refurbish':'Replace'} ${money(cost)}</button></div></li>`; });
+  back();
   const pk=careerPeak(), cls=p=>p>90?'poor':p>75?'fair':'good', feeders=Object.keys(pk.cbs).map(id=>({id,...pk.cbs[id]})).sort((a,b)=>b.a/b.r-a.a/a.r), vals=Object.values(c.assets), poor=vals.filter(v=>v<45).length, r2=c.reinforce2||[];
   const frows=feeders.map(f=>{ const pct=Math.round(f.a/f.r*100), n=(c.reinforce.includes(f.cable)?1:0)+(r2.includes(f.cable)?1:0);
     return `<li class="asset ${cls(pct)}"><div><b>${f.name} ${f.feeder}</b><span class="muted">Evening peak about ${f.a} A of ${f.r} A${n?` · reinforced ${n===2?'twice':'once'}`:''}</span><span class="cbar"><i style="width:${Math.min(100,pct)}%"></i></span></div>
-      <div class="buy"><span class="cv">${pct}%</span><button class="btn alt small" data-act="asset-reinforce" data-c="${f.cable}" ${n>1||c.capital<REINFORCE.cost?'disabled':''}>${n>1?'Done':`+${REINFORCE.amps} A ${money(REINFORCE.cost)}`}</button></div></li>`; }).join('');
+      <div class="buy"><span class="cv">${pct}%</span><button class="btn alt small" data-act="asset-reinforce" data-c="${f.cable}" ${n>1||c.capital<REINFORCE.cost?'disabled':''}>${n>1?'Done':`+${REINFORCE.amps} A ${money(REINFORCE.cost)}`}</button></div></li>`; }), nShow=Math.max(8,Math.min(14,vals.filter(v=>v<60).length));
   const trows=Object.keys(pk.prims).filter(p=>pk.prims[p].r).map(p=>{ const x=pk.prims[p], pct=Math.round(x.a/x.r*100);
     return `<li class="asset ${cls(pct)}"><div><b>${x.name}</b><span class="muted">${txMva(Math.round(x.a))} of ${txMva(x.r)} MVA at evening peak${x.up?' · bigger transformers fitted':''}</span><span class="cbar"><i style="width:${Math.min(100,pct)}%"></i></span></div>
       <div class="buy"><span class="cv">${pct}%</span><button class="btn alt small" data-act="asset-tx" data-p="${p}" ${x.up||c.capital<TX_COST?'disabled':''}>${x.up?'Done':`Bigger units ${money(TX_COST)}`}</button></div></li>`; }).join('');
@@ -8169,9 +8247,9 @@ function assetsHtml(){
     <p class="sub">The network fund pays for the wires themselves. It gets ${money(CAPEX_YEAR)} every ${WEEKS_YEAR} weeks, connection fees, review awards and a share of a good week. Up to ${money(ECON.carry)} carries over into the next year.</p>
     <div class="tiles"><div class="tile"><span>Network fund</span><b>${money(c.capital)}</b></div><div class="tile"><span>Demand since you started</span><b>+${Math.round((c.growth-1)*1000)/10}%</b></div><div class="tile${poor>8?' bad':poor?' warn':''}"><span>Cables in poor condition</span><b>${poor}</b></div><div class="tile"><span>Extra fault from wear</span><b>${Math.round(wearRisk(c.assets)*100)}%</b></div></div>
     <p class="note">Worn cables bring extra faults and seized switches. A fault wears a cable further, a repair helps a little but never makes an old cable good, and a replacement makes it as good as new.</p>
-    <h3 class="sec">Primary transformers</h3><ul class="upgs">${trows}</ul>
-    <h3 class="sec">Circuits at evening peak</h3><ul class="upgs">${frows}</ul>
-    <h3 class="sec">Cables and lines, worst first</h3><ul class="upgs">${rows}</ul>
+    <h3 class="sec">Primary transformers</h3><ul class="upgs two">${trows}</ul>
+    <h3 class="sec">Circuits at evening peak<span>busiest first</span></h3><ul class="upgs two">${frows.slice(0,6).join('')}</ul>${frows.length>6?moreHtml(`${frows.length-6} quieter circuits`,`all below ${Math.round(feeders[5].a/feeders[5].r*100)+1}%`,`<ul class="upgs two">${frows.slice(6).join('')}</ul>`):''}
+    <h3 class="sec">Cables and lines<span>worst first</span></h3><ul class="upgs two">${rows.slice(0,nShow).join('')}</ul>${rows.length>nShow?moreHtml(`${rows.length-nShow} more in better condition`,'open to see them all',`<ul class="upgs two">${rows.slice(nShow).join('')}</ul>`):''}
     <div class="mbtns"><button class="btn" data-act="home">Back</button><button class="btn alt" data-act="show-upg">Upgrades</button></div></div>`;
 }
 function connReqHtml(){
@@ -8533,31 +8611,33 @@ function careerHomeHtml(){
     <div class="cbtns">${live?'<button class="btn" data-act="ov-close">Back to this shift</button>':`<button class="btn" data-act="career-start">Start ${DAYNAMES[c.day]}’s shift</button>`}</div></div></section>
   <section class="card c4"><h3>${ico('money')} Funds</h3><div class="big-n${c.funds<0?' neg':''}">${money(c.funds)}</div>${fundsChart(c.history)}<p class="muted">${wages?`Hired teams cost ${money(wages)} a shift. `:''}${wk>ECON.weekKeep?`A good week: you are ${money(wk)} up. Over ${money(ECON.weekKeep)}, ${Math.round(ECON.weekShare*100)}% of further profit goes into the network fund.`:`This week so far: ${money(wk)}.`}</p></section>
   ${connReqHtml()}
-  <section class="card c4"><h3>${ico('rank')} Rank</h3><div style="display:flex;gap:12px;align-items:center">${rankBadge(c.rank)}<div style="min-width:0"><b style="font-size:17px">${rank.name}</b><p class="muted" style="font-size:13px">${rank.perk}</p></div></div>${bar(span)}<p class="muted">${next?`${fmtN(c.xp)} XP · ${fmtN(rem)} to ${next.name}`:`${fmtN(c.xp)} XP · the top desk on the island`}</p></section>
+  <section class="card c4"><h3>${ico('rank')} Rank</h3><div style="display:flex;gap:12px;align-items:center">${rankBadge(c.rank)}<div style="min-width:0"><b style="font-size:17px">${rank.name}</b><p class="muted" style="font-size:13px">${rank.perk}</p></div></div>${bar(span)}<p class="muted">${next?`${fmtN(c.xp)} XP · ${fmtN(rem)} to ${next.name}`:`${fmtN(c.xp)} XP · the top desk on the island`}</p><ol class="ladder">${RANKS.map((r,i)=>`<li class="${i<c.rank?'done':i===c.rank?'now':''}">${rankBadge(i,'sm')}<span>${r.name.replace(' engineer','')}${i>c.rank?`<small>${fmtN(r.xp)} XP</small>`:i===c.rank?'<small>You</small>':'<small>Done</small>'}</span></li>`).join('')}</ol></section>
   <section class="card c4"><h3>${ico('target')} Year ${c.year} review</h3>${tg.map(t=>`<div class="tgt${t.met?' met':''}" title="${t.text}">${ico(t.met?'tick':'target')}<b>${t.name}</b><span class="r">${t.now}</span>${bar(t.pct,t.met?'ok':t.pct>.7?'warn':'bad')}</div>`).join('')}<p class="muted">${money(ECON.review)} for each target met at the end of week ${yEnd}.${(c.reviews||[]).length<ECON.trims?` Basic budgets then fall by ${Math.round(ECON.trim*100)}%.`:''}</p></section>
   <section class="card c4"><h3>${ico('net')} Network</h3><div class="condbar" role="img" aria-label="${good} cables good, ${fair} fair, ${poor} poor"><i class="good" style="flex:${good}"></i><i class="fair" style="flex:${fair}"></i><i class="poor" style="flex:${poor}"></i></div>
     <dl class="kv"><dt>Cables good, fair, poor</dt><dd>${good} · ${fair} · ${poor}</dd>${top?`<dt>Busiest circuit, ${top.name}</dt><dd>${Math.round(top.a/top.r*100)}%</dd>`:''}${tp?`<dt>Busiest primary, ${tp.name.replace(' Primary','')}</dt><dd>${Math.round(tp.a/tp.r*100)}%</dd>`:''}<dt>Demand since you started</dt><dd>+${Math.round((c.growth-1)*1000)/10}%</dd><dt>Network fund</dt><dd>${money(c.capital!=null?c.capital:CAPEX_YEAR)}</dd></dl>
     <div class="cbtns" style="margin-top:auto"><button class="btn alt" data-act="show-assets">Network plan</button><button class="btn alt" data-act="show-upg">Upgrades</button></div></section>
   ${last.length?`<section class="card c12"><h3>${ico('shift')} Recent shifts<span style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400">${plural(c.history.length,'shift')} · ${avg.toFixed(1)} stars on average lately</span></h3><div class="hist">${last.map(h=>`<div title="Week ${h.week} ${DAYNAMES[h.day]}: ${SCEN_LABEL[h.scen]||h.scen}"><div class="hp">${sceneArt(h.scen)}</div><p>${starRow(h.stars)}<br><span class="${h.result<0?'neg':'pos'}">${money(h.result)}</span></p></div>`).join('')}</div></section>`:''}`;
 }
+const UPG_GROUPS=[['Switching and automation','get customers back sooner',['remote','fpi','recloser','pmar','asl']],['People','more hands on every shift, paid a wage',['crews','assessors']],['Lines and sites','stop faults, or soften them',['underground','backup','depot2']]];
 function upgradesHtml(){
-  const c=CAREER, prev=NET; if(!c) return '';
+  const c=CAREER, back=peekNetwork(); if(!c) return '';
   useNetwork(MEGAWATT);
   const g=c.upg, key={node:'remote',ohline:'underground',feeder:'recloser',site:'backup',pmar:'pmar',asl:'asl'};
   const nameOf=(u,id)=>u.pick==='pmar'||u.pick==='asl'?switchLabel(id):u.pick==='ohline'?cableName(CBL[id]):u.pick==='feeder'?(CB[id]?CB[id].name+' '+CB[id].feeder:id):u.pick==='site'?(N[id].hospital||(N[id].site&&N[id].site.name)||N[id].name):N[id]?N[id].name:id;
-  const rows=UPGRADES.map(u=>{
+  const row=u=>{
     const ch=upgradeChoices(u), owned=upgradeOwned(u), have=u.pick?(g[key[u.pick]]||[]):null, wage=ECON.wages[u.id];
     const status=u.pick?(have.length?`Done: ${have.map(id=>nameOf(u,id)).join(', ')}`:''):u.max?`${g[u.id]||0} of ${u.max} hired`:owned?'Owned':'';
     const can=!owned&&(!ch||ch.length)&&c.funds>=u.cost, short=!owned&&(!ch||ch.length)&&c.funds<u.cost;
     return `<li class="upg${owned?' own':''}"><div class="ui">${ico(u.id)}</div><div class="ud"><b>${u.name}</b><span>${u.desc}${wage?` Costs ${money(wage)} in wages every shift.`:''}</span>${status?`<span class="muted">${status}</span>`:''}</div>
       <div class="buy">${ch&&ch.length?`<select id="up-${u.id}" aria-label="Where">${ch.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`:''}
       <button class="btn${can?'':' alt'}" data-act="buy" data-v="${u.id}" ${can?'':'disabled'}>${owned?'Owned':ch&&!ch.length?'All done':money(u.cost)}${short?`<small>${money(u.cost-c.funds)} short</small>`:''}</button></div></li>`;
-  }).join('');
-  useNetwork(prev);
+  };
+  const rows=UPG_GROUPS.map(([t,s,ids])=>`<h3 class="sec">${t}<span>${s}</span></h3><ul class="upgs two">${UPGRADES.filter(u=>ids.includes(u.id)).map(row).join('')}</ul>`).join('');
+  back();
   return `<div class="mbox wide" role="dialog" aria-labelledby="ovt"><h2 id="ovt">Upgrades</h2>
     <p class="sub">Equipment and people, paid for from your funds. They apply to every career shift from now on.</p>
     <div class="tiles"><div class="tile"><span>Funds</span><b>${money(c.funds)}</b></div><div class="tile"><span>Wages each shift</span><b>${money(wageBill(g))}</b></div><div class="tile"><span>Substations on remote control</span><b>${remoteCount(c)}</b></div></div>
-    <ul class="upgs">${rows}</ul><div class="mbtns"><button class="btn" data-act="home">Back</button><button class="btn alt" data-act="show-assets">Network plan</button></div></div>`;
+    ${rows}<div class="mbtns"><button class="btn" data-act="home">Back</button><button class="btn alt" data-act="show-assets">Network plan</button></div></div>`;
 }
 // what the shift cost and where the money went, in the order a manager would ask about it
 function accountsHtml(r){
@@ -8636,7 +8716,7 @@ function pick(target){
   if(k==='sw') S.sel={k:'node',id:nodeOfSw(id),sw:id}; else S.sel={k,id};
   render();
 }
-$('#svg').addEventListener('click',e=>{ if(UI.panMoved){ UI.panMoved=false; return; } if(UI.mode==='play') pick(e.target); });
+$('#svg').addEventListener('click',e=>{ if(UI.panMoved){ UI.panMoved=false; return; } if(UI.mode!=='play') return; if(e.target.closest('.tw-grp')){ showTab('teams'); return; } pick(e.target); });
 // ---- zoom with the wheel, drag to pan, pinch on touch screens ----
 $('#svg').addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY); },{passive:false});
 const PTRS=new Map();
@@ -8702,10 +8782,10 @@ $('#svg').addEventListener('pointerdown',e=>{
 // the bottom sheet on phones: drag the handle, or tap it to open and close
 (()=>{
   const h=$('#sheetHandle'); let drag=null;
-  h.addEventListener('pointerdown',e=>{ if(!isSheet()) return; drag={y:e.clientY,h:UI.sheet||Math.round(innerHeight*0.46),moved:false}; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointerdown',e=>{ if(!isSheet()) return; drag={y:e.clientY,h:UI.sheet||SHEET_LOW,moved:false}; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove',e=>{ if(!drag) return; const dy=drag.y-e.clientY; if(Math.abs(dy)>4) drag.moved=true; if(drag.moved) setSheet(drag.h+dy,false); });
-  h.addEventListener('pointerup',()=>{ if(!drag) return; if(!drag.moved) setSheet((UI.sheet||innerHeight*0.46)<innerHeight*0.3?innerHeight*0.46:74,true); else setSheet(UI.sheet,true); drag=null; });
-  h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setSheet((UI.sheet||innerHeight*0.46)<innerHeight*0.3?innerHeight*0.46:74,true); } });
+  h.addEventListener('pointerup',()=>{ if(!drag) return; if(!drag.moved) setSheet((UI.sheet||SHEET_LOW)<innerHeight*0.3?innerHeight*0.46:SHEET_LOW,true); else setSheet(UI.sheet,true); drag=null; });
+  h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setSheet((UI.sheet||SHEET_LOW)<innerHeight*0.3?innerHeight*0.46:SHEET_LOW,true); } });
 })();
 document.addEventListener('focusin',e=>{ if(UI.refocusing) return; const p=previewTarget(e.target); if(p) showPreview(p[0],p[1]); });
 document.addEventListener('focusout',()=>hidePreview());
@@ -9258,11 +9338,13 @@ function minimapJump(e){
   setVB([x-vb[2]/2,y-vb[3]/2,vb[2],vb[3]]);
 }
 // ---------- The phone bottom sheet ----------
+const SHEET_LOW=128;   // enough for the number of customers off and the worst area
 const isSheet = ()=>matchMedia('(max-width:760px)').matches;
 function setSheet(px,snap){
-  const H=innerHeight, min=74, max=Math.round(H*0.9);
+  const H=innerHeight, min=SHEET_LOW, max=Math.round(H*0.9);
   let v=Math.max(min,Math.min(max,px));
   if(snap){ const stops=[min,Math.round(H*0.46),Math.round(H*0.88)]; v=stops.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a); }
+  $('#playSide').classList.toggle('low',v<=SHEET_LOW);
   UI.sheet=v; document.documentElement.style.setProperty('--sheet',v+'px');
 }
 // ---------- Full screen ----------
