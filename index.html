@@ -806,7 +806,7 @@ body.cbsafe #svg.is-map.twin{--f2:#4ba3e3;--f8:#d5d8da;--f9:#d56a9a;--f12:#5fbf6
 .tw-glow circle{fill:url(#twGlow)} .tw-glow{mix-blend-mode:screen} .tw-win{fill:#ffd894}
 .twin .rain{opacity:calc(var(--rain,0)*.3)} .twin[data-z="near"] .rain{opacity:calc(var(--rain,0)*.18)}
 #svg.twin .sun{display:none} .legend em{font-style:normal}
-.tw-beam{fill:#ffeebc;opacity:calc(var(--night,0)*.26)} .tw-lamp{fill:#fff0c0;opacity:calc(var(--night,0)*.4)}
+.tw-beam{fill:#ffeebc;opacity:calc(var(--night,0)*.26)} .tw-lamp{fill:#fff0c0;opacity:calc(var(--night,0)*.4)} .mover .lead-l{display:none} .mover.lead .lead-l{display:inline} .mover .hl{stroke:#ff4a3a} .mover.lead .hl{stroke:#fff6d8}
 .sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:soft-light;box-shadow:inset 0 0 120px rgba(2,10,20,.85)} .sky[hidden]{display:none} .sky i{position:absolute;left:0;top:0;width:512px;height:320px;transform-origin:0 0;background-size:100% 100%;will-change:transform}
 .tw-off{animation:twoff 2.6s ease-in-out infinite} @keyframes twoff{50%{opacity:.6}}
 /* circuits: a dark bed, a soft halo in the circuit's colour, the line itself, and energy moving away from the primary */
@@ -1463,10 +1463,11 @@ const MEGAWATT = {
     airport:{c:[1090,478],a:-14,node:'K2'},
     harbour:{x0:575,x1:772,piers:[612,668,724],node:'D1'},
     lakes:[[958,425,44,22,'Ohm Water']],
-    // the railway runs from the airport to Joulebury, and doesn't cross a single road
-    rail:{pts:[[1205,552],[1236,532],[1262,470],[1240,402]],stations:[[1205,546,'Airport'],[1240,398,'Joulebury']]},
+    // the island railway: Port Ampere, the airport, Joulebury and Ohmsford, with a level crossing at each road
+    rail:{pts:[[1002,706],[1030,686],[1075,662],[1130,648],[1185,636],[1236,602],[1262,556],[1268,505],[1262,462],[1243,410],[1205,392],[1168,376],[1150,340],[1148,290],[1152,250],[1132,205],[1085,176],[1010,160],[930,154],[868,152]],
+      stations:[[1022,676,'Port Ampere'],[1250,527,'Airport'],[1230,388,'Joulebury'],[902,166,'Ohmsford']]},
     landmarks:[[1325,140,'lighthouse'],[628,376,'mast'],[904,322,'solar'],[1112,708,'stadium'],[860,410,'golf'],[378,612,'quarry'],[562,664,'gendepot'],[126,500,'pier'],[132,566,'huts'],
-      [1440,95,'offshore'],[1478,122,'offshore'],[1516,150,'offshore'],[1500,92,'offshore'],[760,260,'cows'],[1150,280,'cows'],[980,250,'tractor'],[1380,178,'lifeboat'],[978,535,'hospital'],
+      [1440,95,'offshore'],[1478,122,'offshore'],[1516,150,'offshore'],[1500,92,'offshore'],[760,260,'cows'],[1085,292,'cows'],[980,250,'tractor'],[1380,178,'lifeboat'],[978,535,'hospital'],
       [736,146,'church'],[1272,346,'church'],[334,458,'church'],[905,712,'cathedral'],[284,296,'castle'],[330,738,'tents'],[696,842,'boat'],[752,836,'boat'],
       [1040,248,'turbine'],[1075,252,'turbine'],[1108,256,'turbine']],
   },
@@ -1521,7 +1522,7 @@ const ROSTER={1:{sap:1,jointerHV:1,jointer:1,ohl:1},2:{sap:2,jointerHV:2,jointer
 const TREE_REPAIR = 60;
 const SPEEDS = [0,1,4,15];        // game minutes per real second
 const STORE = 'openpoint.networks.v1';
-const GAME_VERSION='0.14.1';
+const GAME_VERSION='0.15.0';
 // ---------- Saving ----------
 // Everything the game stores in the browser goes through store(), so a failure is never silent.
 let storeFailed=false;
@@ -2259,12 +2260,27 @@ function crewPos(cr){
     if(j.path&&j.path.length>1) return pointAlong(j.path,k);
     return [j.from[0]+(j.to[0]-j.from[0])*k, j.from[1]+(j.to[1]-j.from[1])*k];
   }
+  if(!j&&cr.home) return pointAlong(cr.home.path,Math.max(0,Math.min(1,(S.t-cr.home.t1)/Math.max(.01,cr.home.tArrive-cr.home.t1))));
   return cr.pos;
 }
+// ---- sending a team back to the depot. It has no job, so it still counts as free: give it work on the way and it turns round.
+const crewIdleOut=cr=>!cr.job&&!cr.queue.length&&!cr.home&&cr.at!=='depot';
+const crewDrive=cr=>cr.job?(cr.job.stage==='travel'?cr.job:null):cr.home||null;
+function goHome(cr){
+  const from=crewPos(cr).slice(), to=[NET.depot,...(NET.depot2?[NET.depot2]:[])].sort((a,b)=>dist(a,from)-dist(b,from))[0].slice(), rp=routePath(from,to).map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]);
+  cr.pos=from; cr.at=null; cr.home={from,to,path:rp.length>1?rp:[from,to],t1:S.t,tArrive:S.t+Math.max(1,ttc(cr,from,to))};
+}
+function sendHome(which){
+  if(!canOrder()) return; const l=(which==null?S.crews:[S.crews[which]]).filter(c=>c&&crewIdleOut(c)); if(!l.length) return;
+  pushUndo(l.length>1?`send ${l.length} teams back to the depot`:`send ${l[0].id} back to the depot`);
+  l.forEach(c=>{ goHome(c); log(`${c.id} is heading back to the depot.`); }); afterChange(); render();
+}
+function stopHome(i){ const c=S.crews[i]; if(!canOrder()||!c||!c.home) return; pushUndo(`stop ${c.id} on the road`); c.pos=crewPos(c).slice(); c.home=null; log(`${c.id} has stopped on the way back to the depot.`); afterChange(); render(); }
 function nextEvent(){
   let best=null;
   const consider=(t,fn)=>{ if(!best||t<best.t) best={t,fn}; };
   if(S.control.length) consider(S.control[0].tDone,doControl);
+  S.crews.forEach(cr=>{ if(cr.home&&!cr.job) consider(cr.home.tArrive,()=>{ cr.pos=cr.home.to.slice(); cr.at='depot'; cr.home=null; log(`${cr.id} is back at the depot.`); dirty=true; }); });
   S.crews.forEach((cr,i)=>{ const j=cr.job; if(j&&j.stage==='wait') return; if(j) consider(j.stage==='travel'?j.tArrive:j.tDone,()=>crewEvent(i)); else if(cr.restUntil&&cr.queue.length) consider(cr.restUntil,()=>{ cr.restUntil=null; log(`${cr.id} is back from rest.`); startNext(i); }); });
   if(S.pending.length) consider(S.pending[0].t,()=>{
     const p=S.pending[0], r=handleEvent(false);
@@ -2665,7 +2681,7 @@ function startNext(i){
   if(cr.job||!cr.queue.length) return;
   if(cr.restUntil&&S.t<cr.restUntil) return;   // resting: the work waits until they're back
   const j=cr.queue.shift();
-  j.from=crewPos(cr).slice(); j.to=N[j.node].m.slice(); j.t1=S.t;
+  j.from=crewPos(cr).slice(); if(cr.home){ cr.pos=j.from.slice(); cr.home=null; } j.to=N[j.node].m.slice(); j.t1=S.t;
   const d=cr.at===j.node?0:ttc(cr,j.from,j.to);
   j.path=d>0?routePath(j.from,j.to).map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]):null;   // the van follows the roads
   j.tArrive=S.t+d; j.stage='travel';
@@ -3753,6 +3769,9 @@ function streetsFor(t,onLand){
   }
   return raw.map(([p,q])=>clipLand(p,q,onLand)).filter(Boolean);
 }
+// where each station is along the line: the distance from its start, the point on the track, the track's direction and which side the platform is
+const railStops=d=>d.rail._st||(d.rail._st=(d.rail.stations||[]).map(q=>{ const rp=railPts(d); let s=0, b=null; for(let k=0;k<rp.length-1;k++){ const a=rp[k], e=rp[k+1], L=dist(a,e)||1e-6, t=Math.max(0,Math.min(1,((q[0]-a[0])*(e[0]-a[0])+(q[1]-a[1])*(e[1]-a[1]))/(L*L))), p=[a[0]+(e[0]-a[0])*t,a[1]+(e[1]-a[1])*t], m=dist(p,q);
+  if(!b||m<b.m) b={m,s:s+t*L,p,a:Math.atan2(e[1]-a[1],e[0]-a[0]),side:(e[0]-a[0])*(q[1]-a[1])-(e[1]-a[1])*(q[0]-a[0])>=0?1:-1,name:q[2]}; s+=L; } return b; }).filter(Boolean));
 const railPts = d=>d.rail._s||(d.rail._s=smoothLine(d.rail.pts,8));
 // is point p inside polygon c?
 function inPoly(p,c){ let ins=false; for(let i=0,j=c.length-1;i<c.length;j=i++){ const a=c[i], b=c[j];
@@ -5403,12 +5422,12 @@ function twinObjects(K,flush){
       block(x+13,y+2,13,18,5,0,'#a9a597','#8b9094'); for(let k=0;k<4;k++){ const gx=x-4+k*3.2; put(y+13,()=>{ line([[gx,y-11],[gx,y+12]],'rgba(214,222,226,.75)',.45); line([[gx,y-11],[gx,y-14]],'#cfd6d9',.5); line([[gx,y+12],[gx,y+9]],'#cfd6d9',.5); }); } }
     else if(!n.gen){ pad(x+9,y-7,8,6.4,0,'#93938a'); block(x+9,y-7,5,3.8,2.8,0,'#6f8578','#849a8c'); } });
   { const [x,y]=NET.depot; pad(x,y+3,36,24,0,'#85877f'); block(x,y-1,27,11,7,0,'#8d979c','#a4acaf',t=>{ g.fillStyle='#59656c'; for(let k=0;k<4;k++) g.fillRect(x-11.4+k*6,y+1.6,4.6,2.9); g.strokeStyle='rgba(60,70,76,.4)'; g.lineWidth=.3; for(let k=1;k<9;k++){ g.beginPath(); g.moveTo(t[0][0]+k*3,t[0][1]); g.lineTo(t[0][0]+k*3,t[3][1]); g.stroke(); } }); [-9,-3,6].forEach(k=>block(x+k,y+11,2.2,4.4,1.8,0,'#cfd4d5','#e2e6e6')); }
-  twinPlaces({g,sg,put,quad,rect,shadow,solid,block,house,drum,ring,pad,line,wins,S_,UP});
+  twinPlaces({st,g,sg,put,quad,rect,shadow,solid,block,house,drum,ring,pad,line,wins,S_,UP});
   flush(sprites); return wins;
 }
 // the island's own places: hospital, churches, castle, airport, docks and the rest
 function twinPlaces(K){
-  const {g,sg,put,quad,rect,shadow,solid,block,house,drum,ring,pad,line,wins,S_,UP}=K, d=NET.decor, W1='#c9c5ba', R1='#a7abab', ell=(x,y,rx,ry,c,a)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,rx,ry,a||0,0,7); g.fill(); };
+  const {st,g,sg,put,quad,rect,shadow,solid,block,house,drum,ring,pad,line,wins,S_,UP}=K, d=NET.decor, W1='#c9c5ba', R1='#a7abab', ell=(x,y,rx,ry,c,a)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,rx,ry,a||0,0,7); g.fill(); };
   const LM={
     hospital(x,y){ pad(x,y+2,46,34,0,'#84887f'); block(x-9,y-3,15,20,12,0,W1,R1); block(x+9,y+1,20,12,17,0,'#d3cfc6','#b2b6b5',t=>{ const m=[(t[0][0]+t[2][0])/2,(t[0][1]+t[2][1])/2]; ell(m[0],m[1],4.6,4.6,'#5f676b'); line([[m[0]-1.5,m[1]-2],[m[0]-1.5,m[1]+2]],'#eef1f0',.8); line([[m[0]+1.5,m[1]-2],[m[0]+1.5,m[1]+2]],'#eef1f0',.8); line([[m[0]-1.5,m[1]],[m[0]+1.5,m[1]]],'#eef1f0',.8); for(let f=0;f<5;f++) for(let c=0;c<6;c++){ const wx=x+.6+c*3.1, wy=t[3][1]+1+f*1.9; g.fillStyle='rgba(44,66,82,.65)'; g.fillRect(wx,wy,1.9,.9); if((c+f)%2) wins.push([wx,wy,'']); } }); block(x-4,y+12,16,6,5,0,W1,'#94999a'); },
     church(x,y){ pad(x,y,24,17,0,'#6f7a58'); house(x+2,y,15,7,5,0,'#b5ae9f','#686d72'); block(x-8,y,5,5,14,0,'#bfb8a8','#7b7f82'); },
@@ -5433,7 +5452,13 @@ function twinPlaces(K){
   };
   (d.landmarks||[]).forEach(l=>{ const f=LM[l[2]]; if(f) f(l[0],l[1]); });
   // the railway's stations
-  ((d.rail&&d.rail.stations)||[]).forEach(s=>{ pad(s[0],s[1]+2,22,4,0,'#a7a79c'); house(s[0],s[1]-4,14,6,3.6,0,W1,'#75706b'); });
+  if(d.rail) railStops(d).forEach(q=>{ const at=(u,v)=>[q.p[0]+Math.cos(q.a)*u-Math.sin(q.a)*v*q.side,q.p[1]+Math.sin(q.a)*u+Math.cos(q.a)*v*q.side], P=(u,v,w,h,c)=>{ const p=at(u,v); pad(p[0],p[1],w,h,q.a,c); };
+    P(0,14,30,9,'#7f7c74'); P(0,7.6,52,4.600,'#b4b2a8'); P(0,5.700,52,.7,'#e8d27a'); const b=at(-4,14), c=at(11,13.500); let a=q.a; while(a>Math.PI/2) a-=Math.PI; while(a<-Math.PI/2) a+=Math.PI; house(b[0],b[1],15,6.500,4,a,W1,'#8a4b3d'); block(c[0],c[1],8,4,2.600,a,'#6d7f88','#8fa3ac');
+    for(let u=-22;u<=22;u+=11){ const l=at(u,8.800); put(l[1],()=>{ line([l,[l[0],l[1]-3.500]],'#4b5358',.5); g.fillStyle='#fff3cf'; g.fillRect(l[0]-.6,l[1]-4,1.200,.7); }); } });
+  // a level crossing where a road meets the line: the rails carry on over it, with a white stop line and a barrier each side
+  if(d.rail) [...st.roads.matchAll(/<g class="lvlx" transform="translate\(([\d.-]+),([\d.-]+)\)"[^>]*>\s*<g transform="rotate\(([\d.-]+)\)">[\s\S]*?<g transform="rotate\(([\d.-]+)\)">/g)].forEach(m=>{ const x=+m[1], y=+m[2], ra=m[3]*Math.PI/180, la=m[4]*Math.PI/180, P=(u,v)=>[x+Math.cos(ra)*u-Math.sin(ra)*v,y+Math.sin(ra)*u+Math.cos(ra)*v], R=(u,v)=>[x+Math.cos(la)*u-Math.sin(la)*v,y+Math.sin(la)*u+Math.cos(la)*v];
+    put(-9e3,()=>{ g.fillStyle='#57534c'; quad(g,rect(x,y,13,7.500,ra)); [-2,2].forEach(v=>line([P(-7,v),P(7,v)],'#c4c8c9',.7)); [-1,1].forEach(k=>line([R(k*8.500,-3.800),R(k*8.500,3.800)],'#eceae0',.9)); });
+    [-1,1].forEach(k=>{ const a=R(k*7,k*5.500), b=R(k*7,k*.5); put(a[1],()=>{ line([a,b],'#f2f0e8',.9); for(let i=0;i<3;i++) line([.12+i*.32,.24+i*.32].map(f=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]),'#c8403a',.9); g.fillStyle='#2b3034'; g.beginPath(); g.arc(a[0],a[1],1,0,6.3); g.fill(); }); }); });
   // the offshore collector platform
   Object.keys(N).forEach(id=>{ const n=N[id]; if(n.gen&&n.wind&&n.m[0]>1420){ const [x,y]=n.m; [[-6,-4],[6,-4],[-6,4],[6,4]].forEach(([a,b])=>put(y+b,()=>line([[x+a,y+b+4],[x+a,y+b-2]],'#c9ab52',1.2))); block(x,y-3,17,11,3,0,'#9aa3a7','#b3babd'); } });
   if(d.airport){ const a=(d.airport.a||0)*Math.PI/180, co=Math.cos(a), si=Math.sin(a), at=(u,v)=>[d.airport.c[0]+u*co-v*si,d.airport.c[1]+u*si+v*co];
@@ -5553,26 +5578,73 @@ const twinTag=(t,c,o={})=>{ const w=Math.max(22,t.length*7+11)+(o.eta?33:0), L=o
 // ---- the vehicles themselves: a van in the team's colour that turns with the road, and parks by the substation when it arrives
 const LIFT={go:9,on:32};
 function twinUnits(){ const o=[], along=(p,j)=>j.path&&j.path.length>1?j.path:[j.from||p,j.to||p], kOf=j=>Math.max(0,Math.min(1,(S.t-j.t1)/((j.tArrive-j.t1)||1)));
-  S.crews.forEach((c,i)=>{ if(!vanShown(c)&&UI.follow!==i) return; const j=c.job, go=!!j&&j.stage==='travel'&&j.tArrive>j.t1, p=crewPos(c); o.push({id:'crew-'+i,col:TEAM_COL[c.role]||'#a9bac4',kind:c.role,p,path:go?along(p,j):null,k:go?kOf(j):0,site:!go&&!!N[c.at],busy:!!j&&j.stage==='work'}); });
+  S.crews.forEach((c,i)=>{ if(!vanShown(c)&&UI.follow!==i) return; const j=crewDrive(c)||c.job, go=!!crewDrive(c)&&j.tArrive>j.t1, p=crewPos(c); o.push({id:'crew-'+i,col:TEAM_COL[c.role]||'#a9bac4',kind:c.role,p,path:go?along(p,j):null,k:go?kOf(j):0,site:!go&&!!N[c.at],busy:!!j&&j.stage==='work'}); });
   (S.gens||[]).forEach((g,i)=>{ if(g.stage==='home') return; const go=(g.stage==='travel'||g.stage==='return')&&g.tArrive>g.t1, on=g.stage==='on'||g.stage==='setup', p=on?N[g.node].m:genPos(g); o.push({id:'gen-'+i,col:'#f0c64e',kind:'gen',p,path:go?along(p,g):null,k:go?kOf(g):0,site:on,busy:g.stage==='on'}); });
   (S.vans||[]).forEach((v,i)=>{ if(v.stage==='home') return; const go=(v.stage==='travel'||v.stage==='return')&&v.tArrive>v.t1, p=vanPos(v); o.push({id:'wvan-'+i,col:'#c79be8',kind:'welfare',p,path:go?along(p,v):null,k:go?kOf(v):0,site:!go&&!!v.node,busy:v.stage==='on'}); });
   // two vehicles on the same stretch of road follow one another; those at the same place park side by side
-  const gap=26*(twinR()*UI.tw.b/10), done=[]; o.forEach(u=>{ if(u.path){ const L=plen(u.path)||1; let d=u.k*L, q=u.p; for(let n=0;n<8&&d>0&&done.some(r=>dist(r,q)<gap*.9);n++){ d=Math.max(0,d-gap*.5); q=pointAlong(u.path,d/L); } done.push(q); const a=pointAlong(u.path,Math.max(0,d-1.5)/L), b=pointAlong(u.path,Math.min(L,d+1.5)/L); u.at=q; u.a=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; u.sx=u.sy=0; } });
-  const rows={}; o.forEach(u=>{ if(!u.path){ const k=u.p.map(Math.round).join(); (rows[k]=rows[k]||[]).push(u); } }); Object.values(rows).forEach(r=>r.forEach((u,n)=>{ u.at=u.p; u.a=-90; u.sx=(n-(r.length-1)/2)*13; u.sy=u.site?-26:0; }));
+  const gap=31*(twinR()*UI.tw.b/10), done=[]; o.forEach(u=>{ if(u.path){ const L=plen(u.path)||1; let d=u.k*L, q=u.p; for(let n=0;n<8&&d>0&&done.some(r=>dist(r,q)<gap*.9);n++){ d=Math.max(0,d-gap*.5); q=pointAlong(u.path,d/L); } done.push(q); const a=pointAlong(u.path,Math.max(0,d-1.5)/L), b=pointAlong(u.path,Math.min(L,d+1.5)/L); u.at=q; u.a=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; u.sx=u.sy=0; } });
+  const rows={}; o.forEach(u=>{ if(!u.path){ const k=u.p.map(Math.round).join(); (rows[k]=rows[k]||[]).push(u); } }); Object.values(rows).forEach(r=>r.forEach((u,n)=>{ u.at=u.p; u.a=-90; u.sx=(n-(r.length-1)/2)*15.5; u.sy=u.site?-29:0; }));
   return o; }
 const vehAt=u=>[`translate(${u.at[0].toFixed(1)},${u.at[1].toFixed(1)})`,`translate(${u.sx.toFixed(1)},${u.sy}) rotate(${u.a.toFixed(1)})`];
-const vehArt=u=>{ const c=u.col, d=shadeHex(c,.55), g=u.kind==='gen', lorry=u.kind==='ohl'||u.kind==='veg'; return `<path class="tw-lamp" d="M10,-3L30,-9V9L10,3Z"/><rect x="-11" y="-4" width="23" height="11" rx="3" fill="#050d14" opacity=".45"/><rect x="-11.500" y="-5.500" width="23" height="11" rx="2.800" fill="${g?'#d8dee0':c}" stroke="#06121b" stroke-width="1.300"/>`+
-  (g?`<rect x="-10" y="-4.200" width="13" height="8.400" rx="1" fill="#f0c64e" stroke="#6a5208" stroke-width=".6"/><path d="M-2.500,-3L-5.500,.4H-3.300L-4.500,3L-.8,-.6H-3Z" fill="#3b2d05"/>`:lorry?`<rect x="-10" y="-4" width="12.500" height="8" rx=".8" fill="${d}"/>${u.kind==='ohl'?`<path d="M-7,0H4" stroke="#ffe08a" stroke-width="2"/><rect x="-10" y="-2.200" width="4.400" height="4.400" rx=".8" fill="#ffe08a" stroke="#4a3a10" stroke-width=".5"/>`:`<path d="M-8,-2h8M-8,0h9M-8,2h8" stroke="#a8d48a" stroke-width="1.100"/>`}`:`<rect x="-9.500" y="-3.800" width="13" height="7.600" rx="1.200" fill="#fff" opacity=".3"/>${u.kind==='welfare'?`<path d="M-3,-3.200V3.200M-6.200,0H.2" stroke="#fff" stroke-width="2"/>`:''}`)+
-  `<path d="M5,-4.300Q7.500,-4 7.800,0Q7.500,4 5,4.300Z" fill="#12242f"/><path d="M10.600,-4.200v2M10.600,2.200v2" stroke="#fff6cf" stroke-width="1.300"/><circle class="bcn" cx="3.600" cy="0" r="1.700" fill="#ffb12e"/>`; };
+const vehArt=u=>{ const c=u.col, d=shadeHex(c,.62), l=shadeHex(c,1.28), K=u.kind, R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${e}/>`, ink=' stroke="#06121b" stroke-width="1.100"';
+  const wheels=xs=>xs.map(x=>R(x,-6.900,4.200,13.800,1,'#0b1318')).join(''), shadow=(x,w)=>R(x-1.500,-7.500,w+3,15,4,'#050d14',' opacity=".38"');
+  // hazard chevrons across the back doors, and the amber bar on the roof
+  const chev=x=>R(x,-5,1.700,10,.4,'#f4d44a')+[-4,-1.300,1.400].map(y=>`<path d="M${x},${y+1.300}L${x+1.700},${y}v1.300L${x},${y+2.600}Z" fill="#c8362c"/>`).join('');
+  const bar=x=>R(x-.9,-3.900,1.800,7.800,.8,'#4a3205')+`<g class="bcn">${R(x-.7,-3.600,1.400,3,.6,'#ffc04a')}${R(x-.7,.600,1.400,3,.6,'#ffc04a')}</g>`;
+  const lamps=x=>`<path d="M${x},-4.600v2.200M${x},2.400v2.200" stroke="#fff6cf" stroke-width="1.200"/>`, tails=x=>`<path d="M${x},-4.800v1.600M${x},3.200v1.600" stroke="#ff5a48" stroke-width="1"/>`, mirrors=x=>`<path d="M${x},-6l-1,-1.700M${x},6l-1,1.700" stroke="#0b1318" stroke-width="1.300" stroke-linecap="round"/>`;
+  // a lorry's cab, its windscreen at the front, with a chassis behind for whatever it carries
+  const cab=f=>R(5.600,-5.800,8.900,11.600,2,f,ink)+`<path d="M11,-4.900Q13.400,-4.600 13.500,0Q13.400,4.600 11,4.900Z" fill="#122733"/><path d="M11.700,-3.900Q12.700,-3.400 12.800,-1" fill="none" stroke="#8fb6c6" stroke-width=".6"/>`+R(6.500,-4.500,3.600,9,1,shadeHex(f,1.200))+mirrors(12.500)+lamps(14.300);
+  const lorry=(f,bed)=>shadow(-15,29.500)+wheels([-12.500,-7.500,7])+R(-15,-1.800,21,3.600,.4,'#1a262e')+cab(f)+bed+tails(-15.200);
+  const van=(top,o={})=>shadow(-13,26)+wheels([-9.500,5])+`<path d="M-13,-4.200Q-13,-5.900 -11.300,-5.900H7.500Q12.600,-5.500 13,-2.800V2.800Q12.600,5.500 7.500,5.900H-11.300Q-13,5.900 -13,4.200Z" fill="${c}"${ink}/><path d="M9.200,-4.700Q12,-4.200 12.200,-2.300V2.300Q12,4.200 9.200,4.700Z" fill="${l}"/><path d="M5,-4.900L9,-4.300Q9.900,0 9,4.300L5,4.900Q6,0 5,-4.900Z" fill="#122733"/><path d="M6.600,-3.800L8.300,-3.500Q8.800,-2 8.800,-.8" fill="none" stroke="#8fb6c6" stroke-width=".6"/>`+R(-10.800,-4.600,15.400,9.200,1.400,o.roof||l)+`<path d="M-10.500,5.200H4.500M-10.500,-5.200H4.500" stroke="#fff" stroke-width=".7" opacity=".75"/>`+mirrors(7)+chev(-12.900)+top+lamps(12.700)+bar(3);
+  const ART={
+    // first on site: a 4x4 pickup with a covered back and a spare wheel
+    responder:()=>shadow(-12,24)+wheels([-9,5])+R(-12,-5.700,24.500,11.400,2.600,c,ink)+`<path d="M6.300,-4.500H10.500Q11.700,-3 11.700,0Q11.700,3 10.500,4.500H6.300Z" fill="${l}"/><path d="M3,-4.900L6,-4.200Q6.900,0 6,4.200L3,4.900Z" fill="#122733"/>`+R(-3.500,-4.600,6.300,9.200,1,l)+R(-10.400,-4.500,6,9,.8,'#1d2c35')+`<path d="M-8.900,-4.300v8.600M-7.400,-4.300v8.600M-5.900,-4.300v8.600" stroke="#3b515e" stroke-width=".6"/><circle cx="8.600" cy="0" r="2" fill="#0b1318"/><circle cx="8.600" cy="0" r=".8" fill="#8a979e"/>`+mirrors(4.500)+chev(-12.300)+lamps(12.200)+bar(-.3),
+    // switching engineer: a van with a ladder on the roof
+    sap:()=>van(`<path d="M-9.800,-2.600H1.300M-9.800,.200H1.300" stroke="#eef3f5" stroke-width=".9"/><path d="${[-9,-6.800,-4.600,-2.400,-.2].map(x=>`M${x},-2.600V.200`).join('')}" stroke="#eef3f5" stroke-width=".7"/>${R(-9.300,1.700,6.500,2,.5,d)}`),
+    // cable jointers: a drum of cable on the back
+    jointer:()=>lorry(c,R(-15,-5.800,19.800,11.600,1,d,ink)+chev(-14.900)+R(-11.500,-4.600,2,9.200,.6,'#8a5f35')+R(-3.200,-4.600,2,9.200,.6,'#8a5f35')+R(-9.500,-3.700,6.300,7.400,.4,'#23282b')+`<path d="M-8.200,-3.700v7.400M-6.300,-3.700v7.400M-4.400,-3.700v7.400" stroke="#e0703a" stroke-width=".8"/>`+R(.2,-4.500,3.600,9,.6,l))+bar(8.500),
+    // overhead line team: a lifting arm with a bucket at the end
+    ohl:()=>lorry(c,R(-15,-5.800,19.800,11.600,1,d,ink)+chev(-14.900)+R(-12,-4.900,14,1.900,.4,l)+R(-12,3,14,1.900,.4,l)+`<circle cx="1" cy="0" r="2.900" fill="#263640"/><path d="M1,0H-10" stroke="#5a430d" stroke-width="3.400" stroke-linecap="round"/><path d="M1,0H-10" stroke="#ffd45e" stroke-width="2.200" stroke-linecap="round"/><circle cx="1" cy="0" r="1.100" fill="#ffe9a8"/>`+R(-13.300,-2.500,4.800,5,.9,'#f4f7f8',' stroke="#33434d" stroke-width=".7"')+(u.busy?`<path d="M-9,-6v-3M-9,6v3M2,-6v-3M2,6v3" stroke="#ffd45e" stroke-width="1.400"/>`:''))+bar(8.500),
+    // tree team: a tipper full of cut branches
+    veg:()=>lorry(c,R(-15,-5.800,19.800,11.600,1,d,ink)+chev(-14.900)+R(-12.600,-4.600,16,9.200,.6,'#22331f')+[[-10,-2,2.600,'#5f9a45'],[-6,1.500,3,'#4d8538'],[-2,-1.800,2.700,'#6dab50'],[1,1.700,2.200,'#558f3e'],[-9.800,2.400,1.900,'#7dbb5e'],[-5,-2.500,1.800,'#7dbb5e']].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="${q[3]}"/>`).join('')+`<path d="M-11,.4L-4,-.8M-7,3.300L1,2.400" stroke="#a77a4a" stroke-width="1.100" stroke-linecap="round"/>`)+bar(8.500),
+    // planned work: a van with pipes and cones on the roof
+    planned:()=>van(`<path d="M-10,-3H1M-10,-1.700H1" stroke="#e8833a" stroke-width=".9"/>${[-8.500,-4.800,-1.100].map(x=>`<circle cx="${x}" cy="2" r="1.700" fill="#e8622c"/><circle cx="${x}" cy="2" r=".9" fill="#fff"/><circle cx="${x}" cy="2" r=".4" fill="#e8622c"/>`).join('')}`),
+    // a mobile generator in its container, with cooling fans and a warning bolt
+    gen:()=>lorry('#dfe5e7',R(-15,-5.800,19.800,11.600,.8,'#f0c64e',ink)+R(-14,-4.800,17.800,9.600,.5,'#f7d874')+[-11.300,-6.900].map(x=>`<circle cx="${x}" cy="0" r="2" fill="#5b4a14"/><path d="M${x-1.500},0h3M${x},-1.500v3" stroke="#c9a23a" stroke-width=".6"/>`).join('')+`<path d="M1,-3.800L-3,.5H-.5L-2,3.900L2.800,-.8H.2Z" fill="#33270a"/><circle cx="-13" cy="-3.500" r=".9" fill="#33270a"/>`+tails(-15.200)),
+    // the welfare van: a striped awning, out over the hatch when it's serving
+    welfare:()=>van(`<path d="M-4.200,-3.200V3.200M-7.400,0H-1" stroke="#fff" stroke-width="2.200"/>`)+(u.busy?`<g transform="translate(-9,5.500)">${[0,1,2,3,4,5].map(i=>R(i*2,0,2,4.600,0,i%2?'#fff':'#a55bd0')).join('')}<path d="M0,4.600h12" stroke="#4c2563" stroke-width=".6"/></g>`:'')};
+  const front=['responder','sap','planned','welfare'].includes(K)?12:14;
+  return `<path class="tw-lamp" d="M${front},-4L${front+22},-11V11L${front},4Z"/>`+(ART[K]||ART.sap)(); };
 const vehLayer=()=>`<g class="tw-vehs" pointer-events="none">${twinUnits().map(u=>{ const p=vehAt(u); return `<g id="veh-${u.id}" class="tw-veh${u.path?' go':u.busy?' busy':' idle'}" transform="${p[0]}"><g class="mk"><g class="vb" transform="${p[1]}">${vehArt(u)}</g></g></g>`; }).join('')}</g>`;
 function moveVehs(){ if(UI.view!=='m'||!twinOn()) return; twinUnits().forEach(u=>{ const e=document.getElementById('veh-'+u.id); if(!e) return; const p=vehAt(u); e.setAttribute('transform',p[0]); e.querySelector('.vb').setAttribute('transform',p[1]); }); }
 const TEAM_COL={responder:'#35b3a4',veg:'#79b45b',planned:'#5c9be0',sap:'#6fa8ec',ohl:'#d9a05a',jointer:'#b58be0'};
 // vehicles seen from high above
-const TWV={car:c=>`<rect x="-2.300" y=".300" width="5.200" height="2.600" rx=".9" fill="#0a141b" opacity=".4"/><rect x="-2.500" y="-1.200" width="5" height="2.400" rx=".8" fill="${c}"/><rect x="-.9" y="-.9" width="1.900" height="1.800" rx=".4" fill="#26343d"/><path class="tw-lamp" d="M2.500,-.9L10,-3V3L2.500,.9Z"/>`,
-  cars:['#d5dadc','#8d979d','#5d6a72','#b9bfc0','#7d5a55','#4f6679'],
-  train:'<rect x="-14" y=".600" width="29" height="4" rx="1.500" fill="#0a141b" opacity=".4"/><rect x="-15" y="-1.800" width="30" height="3.600" rx="1.500" fill="#c9d0d3"/><rect x="-15" y="-.6" width="30" height="1.200" fill="#5b7f96"/><path d="M-5,-1.800v3.600M5,-1.800v3.600" stroke="#46545c" stroke-width=".5"/>',
-  boat:k=>{ const [l,w,hull,deck]=k==='ship'?[21,3.6,'#6b4a45','#9aa09e']:k==='ferry'?[15,3.6,'#e2e6e6','#8fa3ae']:[6,1.7,'#e8ebea','#a9b4b8']; return `<path d="M${-l},${-w*.4}Q${-l*1.9},${-w*1.5} ${-l*2.8},${-w*2}M${-l},${w*.4}Q${-l*1.9},${w*1.5} ${-l*2.8},${w*2}" fill="none" stroke="#dcebec" stroke-width=".9" opacity=".4"/><path d="M${-l},${-w}L${l*.55},${-w}Q${l},${-w*.5} ${l*1.15},0Q${l},${w*.5} ${l*.55},${w}L${-l},${w}Z" fill="${hull}"/><path d="M${-l*.85},${-w*.6}H${l*.4}V${w*.6}H${-l*.85}Z" fill="${deck}"/>${k==='ship'?[0,1,2,3].map(i=>`<rect x="${-13+i*6}" y="-2.200" width="5" height="4.400" fill="${['#8c5148','#4b6e80','#a58f57','#5f7f6d'][i]}"/>`).join('')+'<rect x="-19" y="-2.600" width="4" height="5.200" fill="#e6e9e8"/>':k==='sail'?`<path d="M-4,.2L4,-.5L-1,2.300Z" fill="#fff"/>`:`<rect x="-9" y="-1.600" width="12" height="3.200" fill="#dfe5e6"/>`}`; },
-  get plane(){ return [`<path transform="scale(.72)" d="${PLANE_D}" fill="#07121b" opacity=".3"/>`,`<path transform="scale(.72)" d="${PLANE_D}" fill="#eceff0" stroke="#8b979d" stroke-width=".4"/>`]; }};
+const TWV=(()=>{
+  const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${e}/>`, G='#1c2a33', lamp=x=>`<path class="tw-lamp" d="M${x},-1L${x+8},-3.400V3.400L${x},1Z"/>`;
+  const ends=(b,f,w)=>`<path d="M${f},${-w}v.7M${f},${w-.7}v.7" stroke="#fff3c9" stroke-width=".4"/><path d="M${b},${-w}v.7M${b},${w-.7}v.7" stroke="#e0483a" stroke-width=".4"/>`, sh=(x,w,h)=>R(x-.35,-h/2-.35,w+.7,h+.7,1,'#08121a',' opacity=".42"');
+  const body=(c,len)=>{ const a=-len/2, b=len/2; return `<path d="M${a},-1Q${a},-1.450 ${a+.6},-1.450L${b-1},-1.400Q${b},-1.250 ${b},-.5V.5Q${b},1.250 ${b-1},1.400L${a+.6},1.450Q${a},1.450 ${a},1Z" fill="${c}"/><path d="M${a+.5},-1.250H${b-1.200}" stroke="#fff" stroke-width=".22" opacity=".55"/>`; };
+  const car=c=>lamp(3)+sh(-3,6,2.900)+body(c,6)+`<path d="M1.150,-1.150Q1.600,0 1.150,1.150L.2,.9V-.9ZM-2.300,-1L-1.600,-.85V.85L-2.300,1Z" fill="${G}"/>`+R(-1.700,-1.150,2,2.300,.3,G)+R(-1.650,-.88,1.900,1.760,.35,shadeHex(c,1.160))+ends(-2.900,2.850,1.200);
+  const estate=c=>lamp(3.200)+sh(-3.200,6.400,2.900)+body(c,6.400)+`<path d="M1.250,-1.150Q1.700,0 1.250,1.150L.3,.9V-.9Z" fill="${G}"/>`+R(-2.700,-1.150,3.100,2.300,.3,G)+R(-2.600,-.88,2.950,1.760,.35,shadeHex(c,1.160))+`<path d="M-2.400,-.6h2.500M-2.400,.6h2.500" stroke="#2b363c" stroke-width=".2"/>`+ends(-3.100,3.050,1.200);
+  const van=c=>lamp(3.900)+sh(-3.900,7.800,3.300)+R(-3.900,-1.650,7.800,3.300,.7,c)+`<path d="M2.100,-1.350Q2.900,0 2.100,1.350L1.300,1.200V-1.200Z" fill="${G}"/>`+R(-3.500,-1.300,4.600,2.600,.3,shadeHex(c,1.100))+`<path d="M-2,-1.300v2.600M-.5,-1.300v2.600" stroke="#000" stroke-width=".18" opacity=".3"/>`+ends(-3.800,3.750,1.400);
+  const lorry=c=>lamp(6.700)+sh(-6.700,13.400,3.700)+R(3.700,-1.750,3,3.500,.6,c)+`<path d="M5.500,-1.450Q6.300,0 5.500,1.450L6.250,1.350Q6.500,0 6.250,-1.350Z" fill="${G}"/>`+R(2.700,-1,1.200,2,.1,'#222c32')+R(-6.700,-1.850,9.600,3.700,.25,'#e4e6e2')+R(-6.700,-1.850,9.600,.55,.2,'#fff')+R(-6.300,-.45,8.800,.9,.1,c)+`<path d="M-4.300,-1.850v3.700M-1.900,-1.850v3.700M.5,-1.850v3.700" stroke="#a9aeac" stroke-width=".18"/>`+ends(-6.600,6.600,1.500);
+  const bus=c=>lamp(5.900)+sh(-5.900,11.800,3.500)+R(-5.900,-1.750,11.800,3.500,.7,c)+R(-5.300,-1.400,10,2.800,.4,'#eceadf')+R(4.750,-1.450,.8,2.900,.3,G)+R(-4.200,-.7,1.800,1.400,.2,'#bfc4bf')+R(1.300,-.7,1.800,1.400,.2,'#bfc4bf')+`<path d="M-1.600,-1.400v2.800M.6,-1.400v2.800" stroke="#b9bdb6" stroke-width=".2"/>`+ends(-5.800,5.850,1.450);
+  // one coach of the train; the cab ends have a yellow nose, a windscreen and lights
+  const coach=k=>{ const n=k?`<path d="M6,-2.200H7.600Q8.800,-1.900 8.900,0Q8.800,1.900 7.600,2.200H6Z" fill="#f0c93e"/><path d="M6.300,-1.900H7.300Q7.900,-1 7.900,0Q7.900,1 7.300,1.900H6.300Z" fill="${G}"/><path class="hl" d="M8.500,-1.700v.8M8.500,.9v.8" stroke="#fff" stroke-width=".5"/>`:'';
+    return `${k?`<g class="lead-l">${lamp(8.900)}</g>`:''}`+R(-8.900,-2.550,17.800,5.100,1,'#08121a',' opacity=".4"')+(k?`<path d="M-8.500,-2.200H7.600Q8.800,-1.900 8.900,0Q8.800,1.900 7.600,2.200H-8.500Z" fill="#17606b"/>`:R(-8.500,-2.200,17,4.400,.4,'#17606b'))+R(-8.200,-1.450,k?14:16.400,2.900,.3,'#dfe3e2')+`<path d="M-8.200,-1.200H${k?5.800:8.200}" stroke="#fff" stroke-width=".35"/><path d="M-7.400,-1.850H${k?5.400:7.400}M-7.400,1.850H${k?5.400:7.400}" stroke="#a7d9e6" stroke-width=".4" stroke-dasharray="1.300 .5"/>`+[-5.600,1.200].map(x=>R(x,-.9,3,1.800,.25,'#9aa5a8')+`<path d="M${x+1},-.9v1.800M${x+2},-.9v1.800" stroke="#6f7b7f" stroke-width=".2"/>`).join('')+n+R(-9.100,-.7,.6,1.400,0,'#1b2429'); };
+  const wake=(l,w)=>`<g fill="none" stroke="#e8f4f4" stroke-linecap="round"><path d="M${-l},${-w*.5}Q${-l*1.700},${-w*1.500} ${-l*2.500},${-w*2.100}M${-l},${w*.5}Q${-l*1.700},${w*1.500} ${-l*2.500},${w*2.100}" stroke-width=".7" opacity=".45"/><path d="M${-l-1},0H${-l*1.800}" stroke-width="${w*.9}" opacity=".16"/><path d="M${l*1.080},${-w*.25}Q${l*.7},${-w*1.350} ${l*.1},${-w*1.500}M${l*1.080},${w*.25}Q${l*.7},${w*1.350} ${l*.1},${w*1.500}" stroke-width=".6" opacity=".5"/></g>`;
+  const hull=(l,w,c,e=.55,s=1.150)=>`<path d="M${-l},${-w*.8}Q${-l},${-w} ${-l+1},${-w}L${l*e},${-w}Q${l},${-w*.6} ${l*s},0Q${l},${w*.6} ${l*e},${w}L${-l+1},${w}Q${-l},${w} ${-l},${w*.8}Z" fill="${c}"/>`;
+  const boats={
+    ship:()=>{ const C=['#a8493d','#3f7391','#c79a3f','#4f8a72','#b9bdba','#7d5a86']; return wake(22,4)+`<g transform="translate(.8,1)" opacity=".3">${hull(22,4,'#04101a')}</g>`+hull(22,4,'#7c3a32')+hull(21.300,3.500,'#5d6a6e')+[0,1,2,3,4].map(i=>[0,1,2].map(k=>{ const c=C[(i*2+k*5+i*k)%6], x=-12.500+i*5.500, y=-3+k*2.050; return R(x,y,5,1.900,.1,c)+`<path d="M${x},${y+.25}h5" stroke="#fff" stroke-width=".25" opacity=".45"/><path d="M${x+1.250},${y}v1.900M${x+2.500},${y}v1.900M${x+3.750},${y}v1.900" stroke="#000" stroke-width=".15" opacity=".3"/>`; }).join('')).join('')+R(-19.500,-3.900,4.600,7.800,.4,'#eef1ef')+R(-16,-3.600,.7,7.200,.2,G)+R(-19,-1.300,2,2.600,.5,'#c8503f')+`<circle cx="-18" cy="0" r=".7" fill="#1c1f20"/><path d="M17.500,-1.500v3M19.500,-.9v1.800" stroke="#d9dedd" stroke-width=".5"/>`; },
+    ferry:()=>wake(16,4)+`<g transform="translate(.8,1)" opacity=".3">${hull(16,4,'#04101a',.65,1.080)}</g>`+hull(16,4,'#23567a',.65,1.080)+hull(15.300,3.450,'#f3f5f3',.65,1.080)+R(-14.500,-2.700,5,5.400,.3,'#5f7682')+[[-13.800,-1.900,'#c65a4b'],[-13.800,.5,'#dfe3e4'],[-11.900,-1.900,'#4f7ea8'],[-11.900,.5,'#d9b04a']].map(q=>R(q[0],q[1],1.500,1.300,.3,q[2])).join('')+R(-9,-2.900,17.500,5.800,.8,'#dfe6e7')+R(-8,-2.200,12,4.400,.5,'#fff')+`<path d="M6.600,-2.500Q8.200,0 6.600,2.500" fill="none" stroke="${G}" stroke-width=".9"/>`+R(-6,-1.300,3.400,2.600,.8,'#d8503d')+R(-5.400,-.7,2.200,1.400,.6,'#23292c')+[-7,-2,3].map(x=>R(x,-3.500,2.600,.9,.4,'#f08a35')+R(x,2.600,2.600,.9,.4,'#f08a35')).join('')+`<path d="M-1.200,-1.600v3.200M.2,-1.600v3.200M1.600,-1.600v3.200" stroke="#9db0b6" stroke-width=".5"/>`,
+    sail:()=>wake(5.500,1.500)+hull(6.500,1.900,'#f7f7f2',.1,1.200)+hull(5.600,1.350,'#b98a56',.1,1.150)+R(-3.800,-.8,2.600,1.600,.5,'#4f3a26')+R(-.8,-.75,3,1.500,.5,'#eef0ec')+`<path d="M2.200,0Q-1.500,4 -6,4.600Q-2.300,.8 1.800,-.3Z" fill="#04101a" opacity=".22" transform="translate(1,1)"/><path d="M1.600,0Q-1.200,3.900 -6.200,4Q-2.500,2 1.600,-.3Z" fill="#fff"/><path d="M7.200,0Q5,3.300 .8,3.500Q3.200,1.600 7.200,-.1Z" fill="#e4593f"/><path d="M1.600,-.1L-6.200,4" stroke="#8b9094" stroke-width=".3"/><circle cx="1.600" cy="0" r=".4" fill="#5c6468"/>`,
+  };
+  boats.other=boats.sail;
+  const cars=['#e3e6e6','#a63f36','#3f6d99','#6f7c84','#d6b04c','#4c7a5f'];
+  // what drives on the main roads: mostly cars, with a van, a lorry and the island bus among them
+  const mix=[c=>car(c),c=>bus('#1f7f8a'),c=>estate(c),c=>lorry('#b5483c'),c=>car(c),c=>van('#eef0ee'),c=>estate(c),c=>car(c)];
+  return {car,cars,coach,train:coach(1),boat:k=>(boats[k]||boats.sail)(),traffic:n=>mix[n%mix.length](cars[n%cars.length]),
+    get plane(){ return [`<path transform="scale(.8)" d="${PLANE_D}" fill="#07121b" opacity=".3"/>`,`<g transform="scale(.8)">${PLANE_ART}</g>`]; }};
+})();
 // circuit highlighting: point at a cable or substation and the rest of the network steps back
 let twCktT=0;
 function twinCkt(id){ if(UI.cktOn===id) return; UI.cktOn=id; clearTimeout(twCktT); twCktT=setTimeout(twinCktPaint,id?70:160); }
@@ -5710,25 +5782,29 @@ const INK='#33382f', HI='rgba(255,255,255,.5)';
 const HATCH_DEFS=`<defs><pattern id="hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#fff" stroke-width=".55" stroke-opacity=".2"/></pattern></defs>`;
 const shade = (d,extra='')=>`<path d="${d}" fill="url(#hatch)" pointer-events="none"${extra}/>`;
 const CAR_COLS=['#c65a4b','#5a7fa8','#dfbf5c','#ece4d4','#6f9a6a','#d28a4e','#8c6b9e'];
-// a top-down car, nose along +x
-const CAR_D='M-5.6,-2.1 Q-6,0 -5.6,2.1 Q-5.1,3 -3.6,3 L4,3 Q5.8,2.8 6,1.2 L6,-1.2 Q5.8,-2.8 4,-3 L-3.6,-3 Q-5.1,-3 -5.6,-2.1Z';
-const carSvg = c=>pixelOn()?vehTag(9,vehImg('car'+c,carShape(c),9,0,'cast')):`<ellipse cx=".8" cy="1.5" rx="6.6" ry="3.3" fill="#1f2a22" opacity=".2"/><path d="${CAR_D}" fill="${c}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>${shade(CAR_D)}
-  <path d="M1.4,-2.2 Q2.9,0 1.4,2.2 L3.3,2 Q4,0 3.3,-2Z" fill="#a9c6cf" stroke="${INK}" stroke-width=".4"/><path d="M-3.9,-2 Q-4.4,0 -3.9,2 L-2.7,1.9 L-2.7,-1.9Z" fill="#a9c6cf" stroke="${INK}" stroke-width=".35"/>
-  <path d="M-4.4,-2.3 L3.4,-2.3" stroke="${HI}" stroke-width=".7" stroke-linecap="round"/>`;
 // a top-down airliner, nose along +x: fuselage, swept wings, tailplane
-const PLANE_D='M13,0 C13,-1.4 11,-2 9,-2 L2,-2 L-4,-11 L-7,-11 L-3,-2 L-10,-2 L-13,-6 L-15,-6 L-13.5,-1.2 L-14.5,0 L-13.5,1.2 L-15,6 L-13,6 L-10,2 L-3,2 L-7,11 L-4,11 L2,2 L9,2 C11,2 13,1.4 13,0Z';
+const PLANE_D='M16,0C15.800,-1.100 14,-1.900 11.500,-1.900L4.200,-1.900L-3.600,-13.600L-6,-13.900L-2.200,-1.900L-9.500,-1.500L-13.600,-5.900L-15.300,-6L-13.200,-.9L-14.800,0L-13.200,.9L-15.300,6L-13.600,5.900L-9.500,1.500L-2.200,1.900L-6,13.900L-3.600,13.600L4.200,1.900L11.500,1.900C14,1.900 15.800,1.100 16,0Z';
+const PLANE_ART=`<rect x="-.6" y="-6.300" width="4" height="1.700" rx=".8" fill="#77848b"/><rect x="-.6" y="4.600" width="4" height="1.700" rx=".8" fill="#77848b"/><path d="${PLANE_D}" fill="#f1f3f2" stroke="#6e7a80" stroke-width=".35" stroke-linejoin="round"/>
+  <path d="M-2.200,1.900L-6,13.900L-3.600,13.600L4.200,1.900Z" fill="#000" opacity=".1"/><path d="M-3.300,-3.600L-5.500,-12.500M-3.300,3.600L-5.500,12.500" stroke="#9aa6ab" stroke-width=".4"/><path d="M-4.300,-12.200L-3.600,-13.600L-6,-13.900L-5.600,-12.400ZM-4.300,12.200L-3.600,13.600L-6,13.900L-5.600,12.400Z" fill="#17808c"/>
+  <path d="M-9,-1.400L-13.200,-.9L-14.800,0L-13.200,.9L-9,1.400Q-7.600,0 -9,-1.400Z" fill="#17808c"/><path d="M-15,0H-10" stroke="#0c4f58" stroke-width=".7"/><path d="M-11.800,-4L-13.600,-5.900L-15.300,-6L-14.500,-4ZM-11.800,4L-13.600,5.900L-15.300,6L-14.500,4Z" fill="#17808c"/>
+  <path d="M-7,-1.450H11M-7,1.450H11" stroke="#4e6470" stroke-width=".4" stroke-dasharray=".5 .5"/><path d="M12.700,-1.250Q14.200,-.9 14.500,0Q14.200,.9 12.700,1.250Q13.200,0 12.700,-1.250Z" fill="#22323c"/><path d="M-6,-.5H11.500" stroke="#fff" stroke-width=".5"/>`;
 const PLANE_SH=`<path d="${PLANE_D}" fill="#1f2a22" opacity=".2"/>`;
-const PLANE_BODY=`<path d="${PLANE_D}" fill="#eeeae1" stroke="${INK}" stroke-width=".75" stroke-linejoin="round"/>${shade(PLANE_D)}
-  <path d="M-4,-10 L1.4,-2.4 M-4,10 L1.4,2.4" stroke="${HI}" stroke-width=".8" stroke-linecap="round"/><path d="M-12.6,-5 L-11.4,-1.4 M-12.6,5 L-11.4,1.4" stroke="#b9493c" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M-8,0 L8,0" stroke="#64808d" stroke-width=".7" stroke-dasharray="1 .9"/><path d="M10.4,-1.1 L12.2,-.5 L12.2,.5 L10.4,1.1Z" fill="#64808d"/>`;
+const PLANE_BODY=PLANE_ART;
 // a van seen from the side, facing right: used for the field teams, the generator lorries and the welfare van
 const VAN_D='M-17,-6 Q-17,-8 -15,-8 L3,-8 Q5,-8 6.2,-6.2 L9.8,-2.2 Q15,-1.4 15,3 L15,6 Q15,7.5 13.5,7.5 L-15.5,7.5 Q-17,7.5 -17,6Z';
 function vanShape(o={}){
   if(pixelOn()) return vanPix(o);
+  const kit={sap:`<path d="M-15,-10.500H-1M-15,-12.500H-1M-13.500,-12.500v2M-11,-12.500v2M-8.500,-12.500v2M-6,-12.500v2M-3.500,-12.500v2" stroke="#e8e4d6" stroke-width="1" fill="none"/>`,
+    jointer:`<circle cx="-10" cy="-12" r="5" fill="#a9763f" stroke="${INK}" stroke-width=".8"/><circle cx="-10" cy="-12" r="3" fill="#2e322e"/><circle cx="-10" cy="-12" r="1.200" fill="#d9813f"/>`,
+    ohl:`<path d="M-13,-8L-9,-14L4,-15.500" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-13,-8L-9,-14L4,-15.500" fill="none" stroke="#e9bd45" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/><path d="M3,-19h5.500v5H3Z" fill="#f4f1e8" stroke="${INK}" stroke-width=".8"/>`,
+    veg:`<path d="M-16,-8Q-16,-13 -12,-12Q-10,-15.500 -6.500,-12.500Q-3,-14 -2,-8Z" fill="#6f9a4e" stroke="${INK}" stroke-width=".8"/><path d="M-13,-9L-6,-11" stroke="#a9763f" stroke-width="1.300"/>`,
+    planned:`${[-14,-10.500].map(x=>`<path d="M${x-1.700},-8L${x},-13L${x+1.700},-8Z" fill="#e06a35" stroke="${INK}" stroke-width=".5"/><path d="M${x-.9},-10.200h1.800" stroke="#fff" stroke-width=".9"/>`).join('')}`,
+    gen:`<path d="M-15,-8v-3h9v3Z" fill="#c79c33" stroke="${INK}" stroke-width=".7"/><path d="M-12.500,-10.500v2M-10.500,-10.500v2M-8.500,-10.500v2" stroke="${INK}" stroke-width=".7"/>`}[o.kit]||'';
   // the field teams' colours come from their CSS class in the smooth style
   if(o.fill&&o.role) o={...o,fill:null};
   const fill=o.fill?` fill="${o.fill}"`:'';
-  return `<ellipse cx="-1" cy="10.6" rx="18" ry="2.6" fill="#1f2a22" opacity=".22"/>
+  return kit+`<ellipse cx="-1" cy="10.6" rx="18" ry="2.6" fill="#1f2a22" opacity=".22"/>
+    <path d="M-17,1.500V6h1.800V1.500Z" fill="#e9bd45"/>
     <path class="body" d="${VAN_D}"${fill} stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>${shade(VAN_D)}
     <path d="M5,-5.6 L8.7,-2 L5,-2Z" fill="#a9c6cf" stroke="${INK}" stroke-width=".55" stroke-linejoin="round"/>
     <path d="M-15.2,-6.7 L2.8,-6.7" stroke="${HI}" stroke-width="1.1" stroke-linecap="round"/><path d="M-16.4,3.4 L14.4,3.4" stroke="#fff" stroke-opacity="${o.stripe==null?.55:o.stripe}" stroke-width="1.3"/><path d="M-16,6.1 L14,6.1" stroke="#000" stroke-opacity=".16" stroke-width="1.8"/>
@@ -5757,7 +5833,13 @@ function vanFace(k,x){ const o=UI.vanDir||(UI.vanDir={}), e=o[k]||(o[k]={x,f:fal
 // a van from the side, with its roof showing (crew vans, generator lorries, the welfare van)
 function vanPix(o={}){
   const b=o.fill||'#d9d3c2', l=shadeHex(b,1.22), d=shadeHex(b,.72), st=o.stripe===.35?shadeHex(b,1.3):'#f4f1e8';
-  return pxOnce('van'+b+o.beacon+o.stripe,()=>pxGrid(35,22,-17,-11,px=>{
+  return pxOnce('van'+b+o.beacon+o.stripe+o.kit,()=>pxGrid(35,31,-17,-20,p0=>{ const px=(c,x,y,w,h)=>p0(c,x,y+9,w,h);
+    ({sap(){ px(PK,0,-4,21,4); px('#f4f1e8',1,-3,19,1); px('#c9c3b5',1,-1,19,1); for(let x=2;x<20;x+=3) px('#f4f1e8',x,-2,1,1); },
+      jointer(){ px(PK,2,-7,9,9); px('#a9763f',3,-6,7,7); px('#2e322e',4,-5,5,5); px('#e07f3f',5,-4,3,3); },
+      ohl(){ px(PK,1,-5,4,7); px('#e9bd45',2,-4,2,6); px(PK,2,-7,17,4); px('#e9bd45',3,-6,15,2); px('#ffe08a',3,-6,15,1); px(PK,17,-9,7,8); px('#f4f1e8',18,-8,5,6); px('#c9cdd0',18,-4,5,2); },
+      veg(){ px(PK,0,-4,17,6); px('#4d7d3a',1,-3,15,5); px(PK,4,-6,8,2); px('#6fa653',5,-5,6,3); px('#8cc46a',2,-3,3,2); px('#8cc46a',10,-2,4,1); px('#a9763f',6,-1,8,1); },
+      planned(){ [1,6].forEach(x=>{ px(PK,x,-2,5,3); px('#e8622c',x+1,-1,3,2); px(PK,x+1,-5,3,3); px('#e8622c',x+2,-4,1,3); px('#fff',x+1,-1,3,1); }); },
+      gen(){ px(PK,1,-3,9,5); px('#c79c33',2,-2,7,4); for(let x=3;x<9;x+=2) px('#6a5208',x,-2,1,3); } }[o.kit]||(()=>{}))();
     px(PX_SH,5,19,30,3);
     px(PK,0,2,26,16); px(PK,26,6,7,12); px(PK,33,10,1,8);
     px(l,1,3,24,3); px(shadeHex(b,1.4),1,3,24,1); px(b,1,6,25,9); px(d,1,15,31,2); px(st,1,11,31,2);
@@ -5786,12 +5868,18 @@ function vehImg(key,shape,R,deg,mode){ const k=(((Math.round(deg/10)*10)%360)+36
 const vehTag=(R,href)=>`<image class="pixmap" x="${-R}" y="${-R}" width="${R*2}" height="${R*2}" href="${href}"/>`;
 const carShape=c=>{ const l=shadeHex(c,1.3), d=shadeHex(c,.74); return (u,v)=>{ const av=Math.abs(v), au=Math.abs(u); if(au>6.6||av>3.1||(au>5.6&&av>2.3)) return null;
   if(u>5.6&&av>1.3) return '#f6e39a'; if(u<-5.8&&av>1.1) return '#c8403a'; if(u>1.4&&u<3.2&&av<2.4) return PX_SKY; if(u<-3.2&&u>-4.5&&av<2.4) return PX_GLASS; if(u>=-3.2&&u<=1.4&&av<2.3) return l; return v>2?d:c; }; };
-const trainShape=cab=>(u,v)=>{ const av=Math.abs(v); if(Math.abs(u)>15||av>4.2) return null; if(u>11&&av>4.2*Math.sqrt(Math.max(0,1-((u-11)/4.2)**2))) return null;
-  if(cab){ if(u>11.5) return '#e8c94f'; if(u>9) return av<3.4?PX_SKY:'#2f7f8c'; }
-  if(av>3.1) return '#2f7f8c'; if(((u+16)%8)<1.2) return '#aeb2b5'; return v<-1?'#e6e8e6':'#cdd1d2'; };
+const trainShape=cab=>(u,v)=>{ const av=Math.abs(v); if(Math.abs(u)>15||av>4.2) return null; if(cab&&u>11&&av>4.2*Math.sqrt(Math.max(0,1-((u-11)/4.2)**2))) return null;
+  if(cab){ if(u>12.500) return '#f0c93e'; if(u>10) return av<3?PX_GLASS:'#f0c93e'; if(u>9.500) return '#f0c93e'; }
+  if(av>3.2) return ((u+16)%4)<2.600?PX_SKY:'#17606b'; if(av>2.500) return '#17606b'; const w=((u+15)%10); if(av<1.700&&w>3&&w<7) return ((u+15)%2)<1?'#8f9a9d':'#a7b1b3'; if(w<.8) return '#aeb2b5'; return v<-1?'#f1f3f1':'#d5d9d9'; };
+// buses, lorries and vans from above, for the pixel map's roads
+const boxShape=(L,W,f)=>(u,v)=>Math.abs(u)>L||Math.abs(v)>W||(Math.abs(u)>L-.7&&Math.abs(v)>W-.8)?null:u>L-.8&&Math.abs(v)>1.300?'#f6e39a':u<-L+.8&&Math.abs(v)>1.300?'#c8403a':f(u,v,Math.abs(v));
+const busShape=boxShape(11,3.300,(u,v,a)=>a>2.300?(((u+12)%3)<2&&u<9?PX_SKY:'#1f7f8a'):u>8.500?PX_GLASS:(a<1.200&&((u>-7&&u<-4)||(u>2&&u<5)))?'#b7bdb8':v<-1?'#fbf9ee':'#e6e3d5');
+const lorryShape=boxShape(12.500,3.300,(u,v,a)=>u>6.500?(u>9.500&&u<11.300&&a<2.700?PX_SKY:v>2?'#8c332a':'#b5483c'):u>5.500?(a<1.500?'#2e322e':null):a<.8?'#b5483c':((u+13)%4)<.7?'#b9bdba':v<-1?'#fbfbf7':'#dcdedb');
+const vanTop=boxShape(7.600,3.200,(u,v,a)=>u>2.500&&u<4.300&&a<2.600?PX_SKY:u>4.300?'#e4e6e3':((u+8)%3)<.6?'#b9bdba':v>2?'#c3c7c4':'#fbfbf7');
+const roadPix=n=>{ const c=CAR_COLS[n%CAR_COLS.length], [k,sh,R]=[['car'+c,carShape(c),9],['bus',busShape,15],['car'+c,carShape(c),9],['lorry',lorryShape,15],['car'+c,carShape(c),9],['vantop',vanTop,11]][n%6]; const f=deg=>vehImg(k,sh,R,deg,'cast'); f.R=R; return f; };
 function planeShape(u,v){ const av=Math.abs(v), f=u>13?2.9*Math.sqrt(Math.max(0,1-((u-13)/6)**2)):u<-12?2.9*Math.max(0,(u+22)/10):2.9;
-  if(av<=f&&u>-22&&u<19){ if(u>13&&u<15.6) return '#3f5f86'; if(u<-14) return '#c0594a'; return av<1.1?'#f4f0e6':'#e2ded4'; }
-  if(av>=2&&av<=19){ const t=(av-2)/17, lead=8-17*t, trail=-3-11*t; if(u<=lead&&u>=trail) return t>.92?'#c0594a':u>lead-1.6?'#dfe1e2':'#b9bdc1'; }
+  if(av<=f&&u>-22&&u<19){ if(u>13&&u<15.6) return '#2f3f52'; if(u<-12.500) return '#17808c'; if(av>1.700&&u<12&&((u+23)%2)<1) return '#7f97a6'; return av<1.1?'#f4f0e6':'#e2ded4'; }
+  if(av>=2&&av<=19){ const t=(av-2)/17, lead=8-17*t, trail=-3-11*t; if(u<=lead&&u>=trail) return t>.92?'#17808c':u>lead-1.6?'#dfe1e2':'#b9bdc1'; }
   if(av>=6.6&&av<=9.2&&u>=0&&u<=5.5) return '#7d8288';
   if(av>=2&&av<=9){ const t=(av-2)/7, lead=-14-6*t, trail=-18-4*t; if(u<=lead&&u>=trail) return '#b9bdc1'; }
   return null; }
@@ -5815,7 +5903,7 @@ const BOAT_PIX={
     px(PK,1,16,62,1); px('#b9b7b0',2,17,60,1); px(PK,1,18,62,7); px('#5b4a3f',2,18,60,3); px('#a63c32',2,21,60,2); px('#7a2a26',3,23,58,1); px('#f4f1e8',8,19,1,1);
     px('#f4f1e8',0,24,5,1); px('#d6f1f2',1,25,7,1); px('#f4f1e8',0,26,4,1); })),
 };
-const boatSvg=k=>pixelOn()?(BOAT_PIX[k]||BOAT_PIX.sail)():(BOAT_SVG[k]||BOAT_SVG.sail);
+const boatSvg=k=>(BOAT_PIX[k]||BOAT_PIX.sail)();
 // a parked mobile generator: a yellow box on a trailer with a lightning bolt
 const genUnitPix=()=>pxOnce('gen',()=>pxGrid(30,20,-14,-9,px=>{
   px(PX_SH,3,16,27,3); px(PK,0,0,27,16); px('#f7d65a',1,1,25,3); px('#f2c230',1,4,25,9); px('#a8861c',1,13,25,2);
@@ -5827,15 +5915,17 @@ const VAN_COL={responder:'#0c6a62',veg:'#3f8f3a',planned:'#2f6fb3',sap:'#2f5aa8'
 function movers(){
   const R=roadNet(); const ms=mapStyle(), tw=twinOn(); if(R.movers&&R.moversPx===ms) return R.movers; R.moversPx=ms;
   const d=NET.decor||{}, out=[], path=pts=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
-  (artOn()&&ART.map&&ART.map.day&&d.boatsPainted||d.boats||[]).forEach(b=>out.push({layer:'sea',d:b.d,dur:b.dur,mode:'loop',orient:tw?'rotate':'flip',svg:tw?TWV.boat(b.kind):boatSvg(b.kind)}));
+  (artOn()&&ART.map&&ART.map.day&&d.boatsPainted||d.boats||[]).forEach(b=>out.push({layer:'sea',d:b.d,dur:b.dur,mode:'loop',orient:pixelOn()?'flip':'rotate',svg:tw?TWV.boat(b.kind):pixelOn()?boatSvg(b.kind):`<g transform="scale(1.5)">${TWV.boat(b.kind)}</g>`}));
   // a car or two on each main road, driving up and down it
   R.lines.filter(l=>l.kind==='main'&&l.pts.length>2).forEach((l,i)=>{ const len=l.pts.reduce((a,p,k)=>k?a+dist(p,l.pts[k-1]):0,0);
-    for(let k=0;k<(len>300?2:1);k++) out.push({layer:'road',d:path(l.pts),dur:len/14,mode:'ping',orient:'rotate',phase:(i*0.29+k*0.5)%1,lane:pixelOn()?2.2:0,ras:pixelOn()&&(c=>deg=>vehImg('car'+c,carShape(c),9,deg,'cast'))(CAR_COLS[(i*2+k)%CAR_COLS.length]),svg:tw?TWV.car(TWV.cars[(i*2+k)%TWV.cars.length]):carSvg(CAR_COLS[(i*2+k)%CAR_COLS.length])}); });
+    for(let k=0;k<(len>300?2:1);k++) out.push({layer:'road',d:path(l.pts),dur:len/14,mode:'ping',orient:'rotate',phase:(i*0.29+k*0.5)%1,lane:pixelOn()?2.2:0,ras:pixelOn()&&roadPix(i*2+k),svg:tw?TWV.traffic(i*2+k):pixelOn()?(f=>vehTag(f.R,f(0)))(roadPix(i*2+k)):`<g transform="scale(1.6)">${TWV.traffic(i*2+k)}</g>`}); });
   if(d.airport) out.push(planeMover(airRunway(d)));
-  // the train runs up and down the line, stopping at each end: it has a cab at both ends, so it never has to turn round
-  if(d.rail&&tw){ const pts=railPts(d), len=pts.reduce((s,p,k)=>k?s+dist(p,pts[k-1]):0,0); out.push({layer:'road',d:path(pts),dur:len/5,mode:'train',off:0,orient:'rotate',svg:TWV.train}); }
-  if(d.rail&&pixelOn()){ const pts=railPts(d), len=pts.reduce((s,p,k)=>k?s+dist(p,pts[k-1]):0,0), head=trainShape(true);
-    [[16.5,0],[-16.5,180]].forEach(([off,turn])=>out.push({layer:'road',d:path(pts),dur:len/5,mode:'train',off,ras:deg=>vehImg('train',head,18,deg+turn,'cast'),svg:vehTag(18,vehImg('train',head,18,turn,'cast'))})); }
+  // the train calls at every station, there and back. It has a cab at both ends, so it never has to turn round;
+  // each coach follows the track on its own, so the train bends round the curves
+  if(d.rail){ const pts=railPts(d), len=plen(pts), px=pixelOn(), gap=px?30.500:tw?18.300:23.800, end=gap*1.5+3, stops=[...new Set([end,...railStops(d).map(q=>Math.max(end,Math.min(len-end,q.s))),len-end])].sort((a,b)=>a-b).filter((s,i,l)=>!i||s-l[i-1]>12);
+    if(len>end*2+20){ const run=[...stops,...stops.slice(0,-1).reverse()], plan=[]; run.forEach((s,i)=>{ plan.push([s,s,i===run.length-1?0.01:6]); if(i<run.length-1) plan.push([s,run[i+1],Math.abs(run[i+1]-s)/15+3,'train']); });
+      const cyc=plan.reduce((t,p)=>t+p[2],0);
+      [[gap,1],[0,0],[-gap,-1]].forEach(([off,cab])=>{ const sh=trainShape(!!cab), turn=cab<0?180:0; out.push({layer:'road',kind:'train',d:path(pts),mode:'plan',plan,cyc,off,cab,orient:'rotate',ras:px&&(deg=>vehImg('train'+!!cab,sh,18,deg+turn,'cast')),svg:px?vehTag(18,vehImg('train'+!!cab,sh,18,turn,'cast')):`<g transform="scale(${(tw?1:1.3)*(cab<0?-1:1)},${tw?1:1.3})">${TWV.coach(cab?1:0)}</g>`}); }); } }
   return R.movers=out;
 }
 // the runway the plane uses and whose lights come on at night: the painted one when the art pack gives it, else the drawn one
@@ -5876,6 +5966,8 @@ function moveSky(){ const el=$('#sky'); if(!el) return; const on=!SKYSLOW.off&&U
   // blended so that the ground darkens but the white symbols and names above it do not
   const o=((.5+storm*.35)*(1-darkness(S.t)*.6)).toFixed(3); if(el.dataset.o!==o){ el.dataset.o=o; el.style.backgroundColor=`rgba(8,20,42,${(storm*.55).toFixed(2)})`; [...el.children].forEach((c,i)=>c.style.opacity=(o*SKY[i][3]).toFixed(3)); }
   SKY.forEach((c,i)=>{ const x=((c[0]+600+now*5)%span+span)%span-600; el.children[i].style.transform=`translate3d(${(ox+x*k).toFixed(1)}px,${(oy+c[1]*k).toFixed(1)}px,0) scale(${(k*c[2]).toFixed(4)})`; }); }
+// pulling away and slowing down over the first and last stretch of each run
+const trainEase=(x,D)=>{ const k=Math.min(.45,25/Math.max(1,D)), V=1/(1-k); return x<k?V*x*x/(2*k):x>1-k?1-V*(1-x)*(1-x)/(2*k):V*(x-k/2); };
 function moveMovers(){
   moveSky(); if(UI.view!=='m') return;
   const mv=movers(), now=performance.now()/1000;
@@ -5883,14 +5975,11 @@ function moveMovers(){
     const p=document.getElementById('mvp-'+i), g=document.getElementById('mv-'+i); if(!p||!g) return;
     const L=p._len||(p._len=p.getTotalLength()); if(!L) return;
     let s, dir=1;
-    if(m.mode==='train'){
-      const f=(now/m.dur)%1, x=f<.44?f/.44:f<.5?1:f<.94?1-(f-.5)/.44:0;
-      s=24+x*(L-48)+m.off;
-    } else if(m.mode==='plan'){
+    if(m.mode==='plan'){
       // follow the plan's legs, easing into and out of the stop on the runway (starting just before it comes in)
-      let t=(now+m.cyc-12)%m.cyc; s=L;
-      for(const [s0,s1,T,e] of m.plan){ if(t<T){ const x=t/T; s=s0+(s1-s0)*(e==='out'?1-(1-x)*(1-x):e==='in'?x*x:x); break; } t-=T; }
-      s=Math.min(L,s);
+      let t=(now+m.cyc-12)%m.cyc; s=m.off!=null?m.plan[0][0]:L;
+      for(const [s0,s1,T,e] of m.plan){ if(t<T){ const x=t/T; s=s0+(s1-s0)*(e==='out'?1-(1-x)*(1-x):e==='in'?x*x:e==='train'?trainEase(x,Math.abs(s1-s0)):x); if(m.cab){ const lead=(s1>=s0?1:-1)===m.cab; if(g._lead!==lead){ g._lead=lead; g.classList.toggle('lead',lead); } } break; } t-=T; }
+      s=Math.min(L,s+(m.off||0));
     } else {
       let f=(now/m.dur+(m.phase!=null?m.phase:i*0.37))%1;
       if(m.mode==='ping'){ dir=f<0.5?1:-1; f=f<0.5?f*2:2-f*2; }
@@ -5920,18 +6009,6 @@ function moveMovers(){
 }
 let lastAnim=0;
 function animLoop(){ const nw=performance.now(); if(UI.view==='m'&&UI.mode==='play') skyPace(nw-lastAnim); lastAnim=nw; try{ moveMovers(); }catch(e){} requestAnimationFrame(animLoop); }
-// boats in the painted style: a wooden yacht, the island ferry and a little cargo ship, each with a white wake
-const WAKE=(d)=>`<path d="${d}" fill="none" stroke="#f4f1e8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>`;
-const BOAT_SVG={
-  sail:`<g transform="scale(1.5)">${WAKE('M-20,3 q5,-3 10,0 M-17,6 q4,-2 8,0')}<path d="M-8,0 L8,0 L5,4 L-5,4Z" fill="#8a5a3c" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/><path d="M-7,1.2 L7,1.2" stroke="${HI}" stroke-width=".6"/>
-    <path d="M0,-1 L0,-15 L9,-1Z" fill="#f1ebdd" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>${shade('M0,-1 L0,-15 L9,-1Z')}<path d="M-1,-1 L-1,-11 L-7,-1Z" fill="#c0594a" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/><path d="M0,-15 L0,0" stroke="${INK}" stroke-width=".8"/></g>`,
-  ferry:`${WAKE('M-34,4 q6,-3 12,0 M-30,9 q6,-3 12,0')}<path d="M-18,0 L18,0 L13,7 L-14,7Z" fill="#3e5d75" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>${shade('M-18,0 L18,0 L13,7 L-14,7Z')}<path d="M-17,1.6 L17,1.6" stroke="#f1ebdd" stroke-width="1"/>
-    <path d="M-11,-7 h19 v7 h-19z" fill="#f1ebdd" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>${[-9,-5,-1,3].map(x=>`<rect x="${x}" y="-5" width="2.6" height="2.2" rx=".5" fill="#64808d"/>`).join('')}
-    <path d="M2,-13 h4.4 v6 h-4.4z" fill="#c0594a" stroke="${INK}" stroke-width=".7"/><path d="M2,-13 h4.4 v1.6 h-4.4z" fill="#2e322e"/>`,
-  ship:`${WAKE('M-40,4 q7,-3 14,0 M-36,9 q7,-3 14,0')}<path d="M-24,0 L24,0 L19,8 L-21,8Z" fill="#5b4a3f" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>${shade('M-24,0 L24,0 L19,8 L-21,8Z')}<path d="M-23,1.7 L23,1.7" stroke="#c0594a" stroke-width="1.1"/>
-    <rect x="-17" y="-6" width="8" height="6" rx=".6" fill="#c0594a" stroke="${INK}" stroke-width=".6"/><rect x="-8" y="-6" width="8" height="6" rx=".6" fill="#dfbf5c" stroke="${INK}" stroke-width=".6"/><rect x="1" y="-6" width="8" height="6" rx=".6" fill="#6f9a8e" stroke="${INK}" stroke-width=".6"/>
-    <path d="M12,-14 h8 v14 h-8z" fill="#f1ebdd" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/><rect x="14" y="-11" width="4" height="2" fill="#64808d"/>`,
-};
 // a team's van is on the map from the moment it leaves the depot: driving, working, or standing by where it finished
 const vanShown = cr=>!!cr.job||cr.at!=='depot';
 function crewOffsets(){
@@ -6062,17 +6139,17 @@ function mapSvg(edit,sw,sol,sel){
   // crews on the map, with the route ahead and arrival time for anyone driving
   if(!edit){
     const offs=crewOffsets();
-    S.crews.forEach(cr=>{ const j=cr.job; if(j&&j.stage==='travel'&&j.path&&j.path.length>1) h+=`<polyline class="route${roleCls(cr)}" points="${j.path.map(p=>p.join(',')).join(' ')}"/>`; });
+    S.crews.forEach(cr=>{ const j=crewDrive(cr); if(j&&j.path&&j.path.length>1) h+=`<polyline class="route${roleCls(cr)}" points="${j.path.map(p=>p.join(',')).join(' ')}"/>`; });
     if(T) h+=vehLayer();
-    S.crews.forEach((cr,i)=>{ if(!vanShown(cr)&&UI.follow!==i) return; const j=cr.job, eta=j&&j.stage==='travel'?`<text class="eta" y="-12">${fmtT(j.tArrive)}</text>`:'';
-      h+=`<g id="crew-${i}"${T?tagData(cr.tag,TEAM_COL[cr.role],'team',j&&j.stage==='travel'?fmtT(j.tArrive):'',j&&j.stage==='work',j&&j.stage==='travel'?LIFT.go:LIFT.on):''} class="van${roleCls(cr)}" transform="translate(${offs[i][0]},${offs[i][1]})" pointer-events="none">${T?twinTag(cr.tag,TEAM_COL[cr.role]||'#a9bac4',{eta:j&&j.stage==='travel'?fmtT(j.tArrive):'',busy:j&&j.stage==='work',lift:j&&j.stage==='travel'?LIFT.go:LIFT.on})+'</g>':`<g${vanFace('c'+i,offs[i][0])}>${vanShape({fill:VAN_COL[cr.role]})}</g><text x="-6" y="1.2">${cr.tag}</text>${eta}${workIcon(cr)}</g>`}`; });
+    S.crews.forEach((cr,i)=>{ if(!vanShown(cr)&&UI.follow!==i) return; const j=cr.home&&!cr.job?{...cr.home,stage:'travel'}:cr.job, eta=j&&j.stage==='travel'?`<text class="eta" y="-12">${fmtT(j.tArrive)}</text>`:'';
+      h+=`<g id="crew-${i}"${T?tagData(cr.tag,TEAM_COL[cr.role],'team',j&&j.stage==='travel'?fmtT(j.tArrive):'',j&&j.stage==='work',j&&j.stage==='travel'?LIFT.go:LIFT.on):''} class="van${roleCls(cr)}" transform="translate(${offs[i][0]},${offs[i][1]})" pointer-events="none">${T?twinTag(cr.tag,TEAM_COL[cr.role]||'#a9bac4',{eta:j&&j.stage==='travel'?fmtT(j.tArrive):'',busy:j&&j.stage==='work',lift:j&&j.stage==='travel'?LIFT.go:LIFT.on})+'</g>':`<g${vanFace('c'+i,offs[i][0])}>${vanShape({fill:VAN_COL[cr.role],kit:cr.role})}</g><text x="-6" y="1.2">${cr.tag}</text>${eta}${workIcon(cr)}</g>`}`; });
     // mobile generators: the unit parked by its substation, and the lorry on the road
     (S.gens||[]).forEach((g,i)=>{
       if(g.stage==='home') return;
       if(g.stage==='travel'&&g.path&&g.path.length>1) h+=`<polyline class="route gen" points="${g.path.map(p=>p.join(',')).join(' ')}"/>`;
       if(T){ const p=g.stage==='on'||g.stage==='setup'?N[g.node].m:genPos(g), lf=g.stage==='on'||g.stage==='setup'?LIFT.on:LIFT.go; h+=`<g id="${g.stage==='on'||g.stage==='setup'?'gensite':'gen'}-${i}"${tagData(g.id,'#f0c64e','gen',g.stage==='travel'?fmtT(g.tArrive):'',g.stage==='on',lf)} transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none">${twinTag(g.id,'#f0c64e',{lift:lf,busy:g.stage==='on',eta:g.stage==='travel'?fmtT(g.tArrive):''})}</g>`; return; }
       if(g.stage==='on'||g.stage==='setup'){ const [x,y]=N[g.node].m; h+=`<g class="genunit" transform="translate(${x-34},${y-14})" pointer-events="none"><path d="M13,2 Q24,8 31,13" fill="none" stroke="#2a2a2a" stroke-width="1.4" stroke-dasharray="${g.stage==='on'?'':'2 2'}"/>${pixelOn()?genUnitPix():`<rect x="-13" y="-8" width="26" height="15" rx="2" fill="#f2c230" stroke="#6a5208" stroke-width="1"/><rect x="-10" y="-5" width="7" height="9" fill="#6a5208" opacity=".35"/><path d="M4,-5 L1,0 L4,0 L1,5" fill="none" stroke="#2a2205" stroke-width="1.4"/>${g.stage==='on'?'<circle class="fan" cx="9" cy="-11" r="2.5" fill="#cfcfcf" opacity=".8"/>':''}`}</g>`; }
-      else { const p=genSpread(i); h+=`<g id="gen-${i}" class="genlorry" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none"><g${vanFace('g'+i,p[0])}>${vanShape({fill:'#e2b84a',stripe:.35})}</g><text x="-6" y="1.2" text-anchor="middle" style="font:700 8px var(--mono);fill:#2a2205">${g.id}</text>${g.stage==='travel'?`<text class="eta" y="-12">${fmtT(g.tArrive)}</text>`:''}</g>`; }
+      else { const p=genSpread(i); h+=`<g id="gen-${i}" class="genlorry" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" pointer-events="none"><g${vanFace('g'+i,p[0])}>${vanShape({fill:'#e2b84a',stripe:.35,kit:'gen'})}</g><text x="-6" y="1.2" text-anchor="middle" style="font:700 8px var(--mono);fill:#2a2205">${g.id}</text>${g.stage==='travel'?`<text class="eta" y="-12">${fmtT(g.tArrive)}</text>`:''}</g>`; }
     });
     // the welfare van: parked with an awning by its substation, or on the road
     const vanG=(id,stage)=>`<g${id?` id="${id}"`:''} class="wvan" pointer-events="none">${stage==='on'?`<path d="M-17,-7 h-12 l-4,6 h16z" fill="#efe2f5" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M-31,-1 v7 M-19,-1 v8" stroke="${INK}" stroke-width=".8"/>`:''}${vanShape({fill:'#8a55b0',beacon:false})}<path d="M-9,-4 h4 v-2 h2 v2 h4 v2 h-4 v2 h-2 v-2 h-4z" fill="#fff" stroke="${INK}" stroke-width=".4"/></g>`;
@@ -6521,6 +6598,7 @@ function crewStatus(cr){
   if(j&&j.stage==='wait') return `At ${N[j.node].name}, waiting ${j.waitFor==='veg'?'for the tree team to clear the line':'for a permit to work'}`;
   if(j) return j.stage==='travel'?`Driving to ${N[j.node].name} · arrives ${fmtT(j.tArrive)}`:`${jobText(j)} at ${N[j.node].name} · done ${fmtT(j.tDone)}`;
   if(cr.restUntil&&S.t<cr.restUntil) return `Resting after a long shift · back at ${fmtT(cr.restUntil)}`;
+  if(cr.home) return `Returning to the depot · arrives ${fmtT(cr.home.tArrive)}`;
   if(cr.at==='depot') return 'At the depot';
   if(cr.at) return `Standing by at ${N[cr.at].name}`;
   return 'Waiting on the road';
@@ -6692,13 +6770,13 @@ function paintSide(){
     ohl:'Overhead line repairs at 11 kV and low voltage. They can cut trees if there is no tree team. No climbing in gusts over 50 mph.',responder:'First on site: assess damage, patrol lines, read fault flags, and LV switching. No jointing or overhead work.',
     veg:'Cut trees back off lines so an overhead team can repair them.',planned:'Maintenance and work requests. Can switch, earth, test and repair if you send them.'};
   const crewLi=(cr,i)=>`<li data-hl="crew:${i}" draggable="${canOrder()}" data-drag="${i}" title="Drag onto a substation, switch or cable to send ${cr.id}"><div class="cr-h"><span class="badge${roleCls(cr)}${cr.contractor?' ct':''}">${cr.tag}</span><span>${crewStatus(cr)}</span>
-    ${cr.job&&cr.job.stage==='travel'?`<button class="x fol${UI.follow===i?' on':''}" data-act="follow" data-crew="${i}" aria-label="Follow ${cr.id} on the map" title="Follow on the map">◎</button>`:''}${cr.job?`<button class="x" data-act="cancel" data-crew="${i}" data-q="-1" aria-label="Stop current job" title="Stop current job">×</button>`:''}</div>
+    ${crewDrive(cr)?`<button class="x fol${UI.follow===i?' on':''}" data-act="follow" data-crew="${i}" aria-label="Follow ${cr.id} on the map" title="Follow on the map">◎</button>`:''}${cr.job?`<button class="x" data-act="cancel" data-crew="${i}" data-q="-1" aria-label="Stop current job" title="Stop current job">×</button>`:cr.home?`<button class="x" data-act="home-stop" data-crew="${i}" aria-label="Stop ${cr.id} on the road" title="Stop here">×</button>`:''}${crewIdleOut(cr)?`<button class="btn alt small tohome" data-act="crew-home" data-crew="${i}" title="Send ${cr.id} back to the depot. It can still be given work on the way." ${canOrder()?'':'disabled'}>To depot</button>`:''}</div>
     ${cr.skills&&cr.skills.length?`<div class="skills">${cr.skills.map(s=>`<span class="sk sk-${s}" title="${SKILLS[s]}">${SKILLS[s]}</span>`).join('')}</div>`:''}
     <div class="fatigue" title="Hours worked this shift: crews must rest after 12"><i style="width:${Math.min(100,(cr.worked||0)/720*100)}%;background:var(${(cr.worked||0)>600?'--fault':(cr.worked||0)>420?'--warn':'--ok'})"></i></div>
     ${cr.queue.length?`<ol class="q">${cr.queue.map((j,k)=>`<li><span>Then: ${jobText(j)}${j.way||j.link?'':` at ${N[j.node].name}`} ${catChip(jobCat(j.type,j.cable||j.way))}</span>${k?`<button class="x" data-act="q-up" data-crew="${i}" data-q="${k}" aria-label="Do this job sooner" title="Do this sooner">▲</button>`:''}<button class="x" data-act="cancel" data-crew="${i}" data-q="${k}" aria-label="Remove job">×</button></li>`).join('')}</ol>`:''}</li>`;
   const groups=Object.keys(ROLE).map(r=>{ const list=S.crews.map((cr,i)=>[cr,i]).filter(([cr])=>cr.role===r); if(!list.length) return '';
     return `<h3 style="margin-top:14px">${ROLE[r].group}</h3><p class="muted rolenote">${ROLE_NOTE[r]}</p><ul class="crews">${list.map(([cr,i])=>crewLi(cr,i)).join('')}</ul>`; }).join('');
-  $('#crewSec').innerHTML=`<p class="muted" style="margin:0">Jobs go to the quickest team authorised for them. To pick a team yourself, drag it onto the diagram.</p>${groups}
+  $('#crewSec').innerHTML=`<p class="muted" style="margin:0">Jobs go to the quickest team authorised for them. To pick a team yourself, drag it onto the diagram.</p>${(n=>n>1?`<button class="btn wide alt" data-act="crew-home" data-crew="all" style="margin-top:10px" ${canOrder()?'':'disabled'}>Send all waiting teams to the depot<small>${n} teams are out with nothing to do</small></button>`:'')(S.crews.filter(crewIdleOut).length)}${groups}
     ${S.control.length?`<p class="muted" style="margin:10px 0 0">Control room: ${plural(S.control.length,'remote operation')} queued.</p>`:''}
     <h3 style="margin-top:14px">Customer welfare</h3><ul class="crews">${(S.vans||[]).map(v=>`<li><div class="cr-h"><span class="badge wv">${v.id}</span><span>${vanStatus(v)}</span>${v.stage==='travel'||v.stage==='on'?`<button class="x" data-act="van-home" data-id="${v.id}" aria-label="Recall the van" title="Recall the van">×</button>`:''}</div></li>`).join('')}</ul>
     <p class="muted" style="margin:6px 0 0">Hot drinks, food, phone charging and checks on vulnerable customers. Select a substation that has been off for a while to send it (£${VAN.cost} + £${VAN.hourly}/h).</p>
@@ -8559,7 +8637,7 @@ function showFrame(i){
   R.i=Math.max(0,Math.min(S.frames.length-1,i));
   const f=S.frames[R.i], keys=SWKEYS();
   keys.forEach((k,j)=>S.sw[k]=f.sw[j]==='1'); RMUS.forEach((n,j)=>S.on[n]=f.on[j]==='1');
-  S.t=f.t; S.crews.forEach((cr,j)=>{ cr.job=null; cr.queue=[]; if(f.crews[j]) cr.pos=f.crews[j]; });
+  S.t=f.t; S.crews.forEach((cr,j)=>{ cr.job=null; cr.queue=[]; cr.home=null; if(f.crews[j]){ cr.pos=f.crews[j]; cr.at=[NET.depot,NET.depot2].some(d=>d&&dist(d,cr.pos)<1.5)?'depot':null; } });
   UI.pulse=null; renderStats(); renderSvg(false); renderReplayBar();
 }
 function exitReplay(){
@@ -9013,6 +9091,8 @@ document.addEventListener('click',e=>{
     case 'plan-up': { const i=+b.dataset.i; [UI.plan[i-1],UI.plan[i]]=[UI.plan[i],UI.plan[i-1]]; render(); break; }
     case 'plan-send': sendPlan(); break;
     case 'q-up': moveJobUp(+b.dataset.crew,+b.dataset.q); break;
+    case 'crew-home': sendHome(b.dataset.crew==='all'?null:+b.dataset.crew); break;
+    case 'home-stop': stopHome(+b.dataset.crew); break;
     case 'follow': startFollow(+b.dataset.crew); break;
     case 'log-f': UI.logF=b.dataset.v; renderLog(); break;
     case 'sum-copy': { const ta=$('#sum-text'); try{ navigator.clipboard.writeText(ta.value).then(()=>toast('Copied.'),()=>{ ta.focus(); ta.select(); }); }catch(err){ ta.focus(); ta.select(); } break; }
@@ -9642,11 +9722,11 @@ function followStep(){
   if(UI.follow==null||!S) return;
   const cr=S.crews[UI.follow]; if(!cr){ UI.follow=null; return; }
   if(UI.view==='m'){ const p=crewOffsets()[UI.follow], vb=UI.vb.m||[0,0,NET.w/3,NET.h/3]; setVB([p[0]-vb[2]/2,p[1]-vb[3]/2,vb[2],vb[3]]); }
-  if(!cr.job||cr.job.stage!=='travel'){ toast(`${cr.id} ${cr.job?`is at ${N[cr.job.node].name}`:'has stopped'}.`); UI.follow=null; renderSide(); }
+  if(!crewDrive(cr)){ toast(`${cr.id} ${cr.job?`is at ${N[cr.job.node].name}`:cr.at==='depot'?'is at the depot':'has stopped'}.`); UI.follow=null; renderSide(); }
 }
 function startFollow(i){
   const cr=S.crews[i]; if(!cr) return;
-  if(!cr.job||cr.job.stage!=='travel'){ toast(`${cr.id} isn't driving anywhere right now.`); return; }
+  if(!crewDrive(cr)){ toast(`${cr.id} isn't driving anywhere right now.`); return; }
   UI.follow=i; UI.view='m'; UI.vb.m=null; const p=crewOffsets()[i]; render(); setVB([p[0]-NET.w/6,p[1]-NET.h/6,NET.w/3,NET.h/3]);
   toast(`Following ${cr.id}. Drag the map to stop.`);
 }
